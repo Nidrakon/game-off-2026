@@ -890,6 +890,7 @@ Status: vorlaeufig festgehalten, kann sich noch aendern.
 | Bedienfeld des Time Shifters ("Kupplung") | `time_shifter_panel` | Shift gedrueckt halten | [ ] | [ ] |
 | Regler im Bedienfeld bedienen | (Maus-Eingabe auf die Regler) | Maus | [ ] | [ ] |
 | Zeitstufe per Mausrad (Wunsch des Nutzers, 09.11.2026) | (Mausrad bei offenem Bedienfeld) | Shift + Rad hoch = schneller, Shift + Rad runter = langsamer | [ ] | [ ] |
+| Zeitstufe per Taste (seit v0.84, fuer Touchpads) | (Tasten bei offenem Bedienfeld) | Shift + W oder Pfeil hoch = schneller, Shift + S oder Pfeil runter = langsamer | [ ] | [ ] |
 | Spielmenue (seit v0.61) | `pause` | Esc (physische Taste) | [ ] | [ ] |
 
 - **Shift als "Kupplung":** Solange Shift gehalten wird, erscheint das
@@ -1207,6 +1208,15 @@ Formregler erlauben, gezielt nur einzelne Objekte zu erfassen.
   Shift + Mausrad runter = eine Stufe langsamer; an den Enden bleibt die
   Stufe stehen (kein Umlauf). Wirkt ueberall im Fenster, die Maus muss nicht
   ueber dem Regler sein.
+- **Mehr Eingaben fuer die Zeitstufe (seit v0.84, Review):** Browser melden
+  Shift + Mausrad oft als waagrechtes Scrollen; deshalb zaehlt auch das
+  waagrechte Rad (links = schneller, rechts = langsamer). Fuer Touchpads
+  zusaetzlich die physischen Tasten W / Pfeil hoch (schneller) und S / Pfeil
+  runter (langsamer), solange Shift gehalten wird. Eine Stelle:
+  `TimeShifterPanel.stage_step()` (Skript hat jetzt `class_name
+  TimeShifterPanel`). Die Wandhinweise in Level 3 und 5 zeigen
+  "SHIFT + WHEEL DOWN / S" bzw. "SHIFT + WHEEL UP / W". Test
+  `tests/test_polish.gd`.
 - Das Bedienfeld wird 2-fach gezeichnet (448 x 288 px) und im Code mit
   Palettenfarben gemalt (`scripts/ui/time_gauge.gd`). Der Hintergrund wird
   mit einem Rastermuster (`ui_dither_dark.png`, jedes zweite Pixel dunkel)
@@ -1588,6 +1598,12 @@ Offene Punkte:
   - Eingabesperre (13.11.2026): Die Knoepfe reagieren erst 0,3 s nach dem
     Erscheinen, damit eine noch gedrueckte Taste vom Endbildschirm nicht
     sofort New Game ausloest.
+  - **Gestaltung (seit v0.84, Review):** Das Comic-Bild "Schweissen"
+    (`graphics/intro/intro_s2.png`, 2-fach, 900 x 360) steht als Buehne
+    oben in einem schmalen Rahmen (`625565`), der Schriftzug "TIME
+    SHIFTER" (Schrift 64, gelb mit dunklem Umriss) liegt oben darauf.
+    Darunter stehen die drei Knoepfe nebeneinander (je 200 px breit);
+    Pfeiltasten links/rechts und hoch/runter wechseln zwischen ihnen.
 - **Intro-Sequenz** nach New Game: Comic zum Durchklicken (siehe 3.5),
   danach startet das Spiel direkt in der Werkstatt (umgesetzt in Schritt 22;
   Esc ueberspringt).
@@ -1667,6 +1683,11 @@ Fortschritt bleibt erhalten.
   unberuehrt. New Game oder Continue beenden den Testmodus.
 - **Fortschrittsmarken (Story Flags):** benannte Ja-Nein-Marken fuer jede
   Teilhandlung; Benennung siehe 1.6.
+- **Klone je Level (seit v0.84):** `level_clone` im Spielstand = Klon-Nummer
+  beim ersten Betreten des aktuellen Levels (bleibt beim Neustart nach dem
+  Tod). `SaveGame.clones_this_level()` liefert die Tode im Level fuer die
+  Etagenanzeige (2.9). Fehlt der Wert (alter Spielstand), gilt die
+  aktuelle Klon-Nummer; das Format bleibt Version 1.
 
 ### 2.8 Texte und Dialoge
 
@@ -1718,6 +1739,15 @@ Fortschritt bleibt erhalten.
     Bildrand im Bild (die Spitze zeigt weiter auf die Figur).
     Halbtransparent geht nicht (nur Palettenfarben, 1.7). Test
     `tests/test_speech.gd`.
+  - **Sprueche kommen haeufiger an (seit v0.84, Review):** Erster
+    Zufallsspruch nach 6 s (vorher 20 s), danach alle 25 bis 50 s (vorher
+    35 bis 70 s), Stillstehen reicht 1 s (`idle_required`, vorher 1,5 s).
+    Der Respawn-Spruch wartet nicht mehr auf Stillstand: Er erscheint
+    0,15 s nach dem Erscheinen (`respawn_delay`, noch waehrend der
+    Erscheinen-Sperre) und bleibt mindestens `respawn_min_time` 1,6 s
+    stehen, auch wenn der Professor sofort losrennt; danach verschwindet er
+    beim Laufen wie die anderen (`SpeechBubble.dismiss_grace`).
+    `respawn_max_wait` ist entfallen. Test `tests/test_polish.gd`.
 
 ### 2.9 Leveldesign
 
@@ -1867,6 +1897,21 @@ die Tuer auf, er verschwindet (Steuerung gesperrt, Gefahren wirken nicht
 mehr), der Bildschirm blendet ueber das Rastermuster ab, das naechste Level
 laedt und blendet wieder auf (je Stufe 0,12 s, nur Palettenfarben).
 
+- **EXIT-Schild (seit v0.84, Review):** Ueber der Tuer leuchtet ein Schild
+  "EXIT" (gruene 3x5-Pixelbuchstaben, doppelt gross, dunkles Feld mit Rand
+  `625565`, im Code gemalt in `level_exit.gd`), damit man den Ausgang nicht
+  mit dem kaputten Fahrstuhl verwechselt.
+- **Etagenanzeige (seit v0.84, Review):** Beim Wechsel in ein Level der
+  Reihenfolge steht 1,1 s lang auf dem dunklen Bild: oben (klein) die
+  geschaffte Etage mit ihren Klonen ("B7 cleared. Clones used: 3" bzw.
+  "No clones needed!"), gross "FLOOR B6", darunter "Pizza: 6 floors up".
+  Das erste Level der Reihenfolge ist die tiefste Etage (B = Anzahl der
+  Level), das letzte B1; die Pizza wartet im Erdgeschoss. Ohne vorheriges
+  Level (New Game, Continue) fehlt die obere Zeile; nach dem Tod und beim
+  Weg zum Ende erscheint keine Anzeige. Klasse `FloorCard`
+  (`scripts/ui/floor_card.gd`) im Abblend-Layer von `LevelFlow`, Texte in
+  `dialogues/floors.json`. Test `tests/test_polish.gd`.
+
 **Level (Stand 13.11.2026, linear):** Reihenfolge in `data/level_order.tres`:
 `level_01` -> `level_02` -> `level_03` -> `level_04` -> `level_05`.
 
@@ -1950,7 +1995,12 @@ laedt und blendet wieder auf (je Stufe 0,12 s, nur Palettenfarben).
   hinter dem Boden), damit beim Verschieben keine Luecken entstehen. Alle
   Level und die Vorlage sind neu gefuellt.
 - **Wandhinweis:** Einstellung `plate` (Standard an): helles Schild hinter
-  Tasten und Wort; z_index -7 (vor der Deko).
+  Tasten und Wort; z_index -7 (vor der Deko). Seit v0.84 erscheint neben
+  "+" auch "/" (fuer "oder") als Zeichen ohne Tastenrahmen.
+- **Warnstreifen abschaltbar (seit v0.84, Review):** Level-Wurzel
+  `back_wall_stripes` (Standard an). Aus in Level 3 und 4 (Starkstrom-
+  Boden): Beim Start ersetzt das normale Wandmuster die Warnstreifen der
+  Rueckwand, damit Deko-Streifen nicht wie die Gefahr aussehen.
 - **Testszenen:** Die automatischen Tests nutzen eigene, eingefrorene
   Szenen in `scenes/test/fixtures/` (`fixture_objects` = alter Stand des
   Testlevels, `fixture_level_a/b` = kleine Level aus der Vorlage). Sie sind
@@ -2544,31 +2594,27 @@ gekuerzt, nicht der Puffer.
 > Historie und keine Technikdetails (die stehen in den Kapiteln 1 bis 3,
 > im Versionsprotokoll und in Git).
 
-**Stand vom 27.11.2026, Version v0.79**
+**Stand vom 29.11.2026, Version v0.84**
 
-- **Phase:** Meilenstein 4, Feinschliff; eigene Level des Nutzers.
-- **Zuletzt erledigt:** Jedes Comic-Bild in Intro und Ende mit eigenem
-  kurzem Sound (v0.79). Davor: Musik vereinheitlicht (Lo-Fi, Song 2 im
-  Intro, neuer Song 9 im End-Comic), Schritte weniger metallisch (v0.72).
-- **Ausserdem erledigt:** Intro und Ende mit neuen Comic-Panels aus Retro
-  Diffusion (Standbilder, schmaler Pinselrahmen, Pizza-Sprechblase in
-  Szene 1); Bedienfeld des Time Shifters mit Gehaeusebild aus Retro
-  Diffusion.
-- **Naechster Schritt:** Nutzer testet; weitere eigene Level,
-  Schwierigkeitskurve.
-- **Spielbar:** Titel -> Intro -> Level 1 (Werkstatt) -> 2 (Raketenregen)
-  -> 3 -> 4 -> 5 (Lichtschranke/Laser) -> 6 -> Ende. Sandbox ueber F1.
-- **Noch zu testen (vom Nutzer):** Comic-Sounds je Bild (Passung,
-  Lautstaerke gegen die Musik); neue Songs 1 bis 5 und 9 (Vibe,
-  Lautstaerke), Uebergang End-Comic -> Fahrstuhl, neue Schritte; Level 2
-  ohne Time Shifter (sehr knapp,
-  siehe 2.9), Werkstatt mit Zoom 2, Freischalten in Level 3 und 5, Laser
-  in Level 5; neue Comic-Panels in Intro und Ende (Aussehen, Rahmen,
-  Sprechblase); neues Bedienfeld (Bedienung mit der Maus, Aussehen der
-  grauen Abdeckplatten).
+- **Phase:** Meilenstein 4, Feinschliff und Abgabe (Abgabeschluss
+  01.12.2026, 22:37).
+- **Zuletzt erledigt (v0.84, Review-Massnahmen):** Titelbildschirm mit
+  Comic-Bild, Zeitstufe auch per waagrechtem Mausrad und W/S bzw. Pfeilen,
+  Etagenanzeige mit Klonen je Level beim Levelwechsel, EXIT-Schild am
+  Ausgang, Sprueche kommen frueher, keine Deko-Warnstreifen in Level 3/4,
+  Bilduntertext Intro 1 korrigiert.
+- **Naechster Schritt:** Nutzer testet; danach Export, Icon, itch.io-Seite,
+  Durchlauf durch Fremde, Abgabe (6.1 bis 6.4).
+- **Spielbar:** Titel -> Intro -> Level 1 (Werkstatt) bis Level 9 -> Ende.
+  Sandbox ueber F1.
+- **Noch zu testen (vom Nutzer):** Titelbildschirm; Etagenanzeige (Dauer,
+  Texte); Zeitstufe im Browser mit Shift + Mausrad und mit W/S; Sprueche
+  (erster nach 6 s, Respawn-Spruch beim Losrennen); EXIT-Schild; Level 3/4
+  ohne Warnstreifen. Weiter offen: Comic-Sounds, neue Songs, neue
+  Comic-Panels, neues Bedienfeld.
 - **Bekannte Probleme:** Level 2 ist ohne Time Shifter nur in wenigen
-  kurzen Zeitfenstern schaffbar.
-- **Groesste offene Punkte:** echte Level (2.9), Schwierigkeitskurve.
+  kurzen Zeitfenstern schaffbar (bewusst so, Entscheidung des Nutzers).
+- **Groesste offene Punkte:** Release (6.1 bis 6.4).
 
 ### 5.2 Versionsprotokoll
 

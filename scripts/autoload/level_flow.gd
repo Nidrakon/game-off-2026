@@ -22,12 +22,16 @@ const END_SCENE := "res://scenes/ui/ending.tscn"
 const STEP_TIME := 0.12
 const DITHER_TEXTURE := preload("res://graphics/ui/ui_dither_dark.png")
 const COLOR_DARK := Color("2e222f")
+## So lange steht die Etagenanzeige auf dem dunklen Bild (Sekunden, seit
+## v0.84). Nur beim Wechsel in ein Level der Reihenfolge, nicht nach dem Tod.
+const FLOOR_CARD_TIME := 1.1
 
 var _order: LevelOrder
 var _busy := false
 var _layer: CanvasLayer
 var _dither: TextureRect
 var _solid: ColorRect
+var _floor_card: FloorCard
 
 
 func _ready() -> void:
@@ -89,7 +93,12 @@ func go_to(path: String) -> void:
 		return
 	_busy = true
 	Sound.play("transition")
+	var show_card := _prepare_floor_card(path)
 	await _fade(true)
+	if show_card:
+		_floor_card.visible = true
+		await get_tree().create_timer(FLOOR_CARD_TIME).timeout
+		_floor_card.visible = false
 	get_tree().change_scene_to_file(path)
 	# Warten, bis die neue Szene steht (Klonstation setzt den Professor).
 	await get_tree().process_frame
@@ -97,6 +106,26 @@ func go_to(path: String) -> void:
 	level_changed.emit(path)
 	await _fade(false)
 	_busy = false
+
+
+## Etagenanzeige fuer den Wechsel nach "path" vorbereiten. Gibt false
+## zurueck, wenn keine erscheinen soll (Ziel ist kein Level der Reihenfolge).
+## Kam der Spieler aus einem Level der Reihenfolge, zeigt sie dessen Klone.
+func _prepare_floor_card(path: String) -> bool:
+	var target := index_of(path)
+	if target < 0:
+		return false
+	if _floor_card == null:
+		_build_overlay()
+	var count := get_levels().size()
+	var from := current_index()
+	var cleared := 0
+	var clones := 0
+	if from >= 0 and from != target:
+		cleared = FloorCard.floor_of(from, count)
+		clones = SaveGame.clones_this_level()
+	_floor_card.setup(FloorCard.floor_of(target, count), cleared, clones)
+	return true
 
 
 ## Abblenden (cover = true) bzw. wieder aufblenden.
@@ -136,3 +165,5 @@ func _build_overlay() -> void:
 	_solid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_solid.visible = false
 	_layer.add_child(_solid)
+	_floor_card = FloorCard.new()
+	_layer.add_child(_floor_card)

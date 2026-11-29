@@ -11,7 +11,8 @@ enum Paint { DARK, LIGHT, YELLOW, RED, BLUE }
 
 ## Beschriftungen der Tasten, nebeneinander (z. B. "A", "D" oder "SPACE").
 ## Ein Eintrag "+" wird als Pluszeichen ohne Tastenrahmen gemalt (z. B.
-## "SHIFT", "+", "WHEEL" fuer eine Tastenkombination).
+## "SHIFT", "+", "WHEEL" fuer eine Tastenkombination). Ebenso "/" fuer
+## "oder" (z. B. "WHEEL DOWN", "/", "S").
 @export var keys: PackedStringArray = PackedStringArray(["A", "D"]):
 	set(value):
 		keys = value
@@ -51,6 +52,8 @@ const COLOR_PLATE_EDGE := Color("2e222f")
 const COLOR_PLATE_SHADE := Color("9babb2")
 ## Eintrag in "keys", der als Pluszeichen statt als Taste erscheint.
 const PLUS := "+"
+## Eintraege, die als Zeichen ohne Tastenrahmen erscheinen (+ und "oder").
+const SEPARATORS := ["+", "/"]
 
 
 func _ready() -> void:
@@ -58,8 +61,8 @@ func _ready() -> void:
 	z_index = -7
 
 
-func _plus_width() -> float:
-	return ceilf(ThemeDB.fallback_font.get_string_size(PLUS, HORIZONTAL_ALIGNMENT_LEFT, -1, KeyCap.FONT_SIZE).x)
+func _plus_width(sign := PLUS) -> float:
+	return ceilf(ThemeDB.fallback_font.get_string_size(sign, HORIZONTAL_ALIGNMENT_LEFT, -1, KeyCap.FONT_SIZE).x)
 
 
 ## Das angezeigte Wort.
@@ -73,7 +76,7 @@ func _draw() -> void:
 	var widths: Array[float] = []
 	var total := 0.0
 	for key in keys:
-		var w := _plus_width() if key == PLUS else KeyCap.get_width(key)
+		var w := _plus_width(key) if key in SEPARATORS else KeyCap.get_width(key)
 		widths.append(w)
 		total += w
 	total += KEY_GAP * maxf(keys.size() - 1, 0)
@@ -92,8 +95,8 @@ func _draw() -> void:
 		draw_rect(Rect2(r.position.x + 2, r.position.y + 2, 1, 1), COLOR_PLATE_SHADE)
 		draw_rect(Rect2(r.end.x - 3, r.position.y + 2, 1, 1), COLOR_PLATE_SHADE)
 	for i in keys.size():
-		if keys[i] == PLUS:
-			draw_string(font, Vector2(x, 11), PLUS, HORIZONTAL_ALIGNMENT_LEFT, -1, KeyCap.FONT_SIZE, color)
+		if keys[i] in SEPARATORS:
+			draw_string(font, Vector2(x, 11), keys[i], HORIZONTAL_ALIGNMENT_LEFT, -1, KeyCap.FONT_SIZE, color)
 			x += widths[i] + KEY_GAP
 			continue
 		var rect := Rect2(x, 0, widths[i], KeyCap.HEIGHT)

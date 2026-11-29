@@ -62,7 +62,7 @@ func _initialize() -> void:
 	var l3 = await open_level("res://scenes/levels/level_03.tscn")
 	var h3 := heaps_of(l3)
 	check("Level 3: Haufen Time Shifter am Anfang", h3.size() == 1 and h3[0].upgrade == 3 and h3[0].position.x < 200, str(h3.size()))
-	check("Level 3: Hinweis SHIFT + WHEEL DOWN", hints_of(l3) == ["SHIFT + WHEEL DOWN"], str(hints_of(l3)))
+	check("Level 3: Hinweis SHIFT + WHEEL DOWN / S", hints_of(l3) == ["SHIFT + WHEEL DOWN / S"], str(hints_of(l3)))
 	check("Level 3: vor dem Haufen noch gesperrt", not upgrades.has(3))
 
 	# Level 4: Time Shifter da (nur langsam), keine Hinweise
@@ -100,7 +100,7 @@ func _initialize() -> void:
 	var l5 = await open_level("res://scenes/levels/level_05.tscn")
 	var h5 := heaps_of(l5)
 	check("Level 5: Haufen schnell am Anfang", h5.size() == 1 and h5[0].upgrade == 2 and h5[0].position.x < 200, str(h5.size()))
-	check("Level 5: Hinweis SHIFT + WHEEL UP", hints_of(l5) == ["SHIFT + WHEEL UP"], str(hints_of(l5)))
+	check("Level 5: Hinweis SHIFT + WHEEL UP / W", hints_of(l5) == ["SHIFT + WHEEL UP / W"], str(hints_of(l5)))
 	upgrades.unlock(2)
 	bubble = l5.get_node("Professor/TimeBubble")
 	bubble.stage = 2

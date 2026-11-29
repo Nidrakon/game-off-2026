@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://graphics/intro/intro_s2.png" id="2_art"]
 
 [node name="TitleScreen" type="Control"]
 process_mode = 3
@@ -22,38 +23,62 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.18039216, 0.13333334, 0.18431373, 1)
 
+[node name="ArtFrame" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 27.0
+offset_top = 21.0
+offset_right = 933.0
+offset_bottom = 387.0
+mouse_filter = 2
+color = Color(0.38431373, 0.33333334, 0.39607844, 1)
+
+[node name="Art" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_left = 30.0
+offset_top = 24.0
+offset_right = 930.0
+offset_bottom = 384.0
+mouse_filter = 2
+texture = ExtResource("2_art")
+expand_mode = 1
+
 [node name="Title" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 110.0
-offset_bottom = 180.0
+offset_top = 34.0
+offset_bottom = 104.0
 grow_horizontal = 2
 text = "TIME SHIFTER"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Buttons" type="VBoxContainer" parent="."]
+[node name="Buttons" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -110.0
-offset_top = 250.0
-offset_right = 110.0
-offset_bottom = 420.0
+offset_left = -340.0
+offset_top = 418.0
+offset_right = 340.0
+offset_bottom = 466.0
 grow_horizontal = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 20
+alignment = 1
 
 [node name="NewGame" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "New Game"
 
 [node name="Continue" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Continue"
 
 [node name="Quit" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Quit"
 

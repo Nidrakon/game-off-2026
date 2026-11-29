@@ -51,6 +51,17 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 > - Was technisch im Detail passiert ist, steht in Git; was jetzt gilt, steht
 >   in der Projektdokumentation. Das Protokoll wiederholt beides nicht.
 
+**v0.84 - 2026-11-29: Feinschliff nach Review (Titel, Etagenanzeige, Steuerung)**
+
+- Titelbildschirm mit dem Comic-Bild "Schweissen" als Buehne, Schriftzug darauf, Knoepfe darunter nebeneinander.
+- Zeitstufe auch per waagrechtem Mausrad (Browser melden Shift + Rad oft so) und mit W/S bzw. Pfeil hoch/runter bei gehaltener Shift-Taste; Wandhinweise in Level 3 und 5 nennen S bzw. W.
+- Etagenanzeige beim Levelwechsel: "FLOOR B6", "Pizza: 6 floors up" und die Klone des geschafften Levels; Klone je Level im Spielstand (`level_clone`).
+- Leuchtschild "EXIT" ueber dem Ausgang.
+- Sprueche frueher und haeufiger; der Respawn-Spruch kommt sofort und bleibt beim Losrennen 1,6 s stehen.
+- Level 3 und 4 ohne Deko-Warnstreifen auf der Rueckwand (Schalter `back_wall_stripes`), damit der Starkstrom-Boden klar als Gefahr erkennbar ist.
+- Intro-Untertext 1: "Deep down in his lab" statt "Deep below his lab".
+- Geprueft: neuer Test `test_polish` (21), `test_upgrades` angepasst, alle uebrigen Tests gruen bis auf `test_time_affect` (scheitert an der noch nicht committeten Raketen-Aenderung einer anderen Sitzung); Bildaufnahmen von Titel, Etagenanzeige und Level 3.
+
 **v0.82 - 2026-11-27: Kleinste Zeitblase etwas groesser**
 
 - Kleinster Radius 40 statt 32 px: Steht der Professor auf einer Rakete, wird sie immer verlangsamt, auch ganz vorn an der Spitze (mit 33 bis 34 px nur in der Mitte). Neuer Test `test_ride_bubble`.

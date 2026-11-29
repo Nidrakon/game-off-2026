@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/deco_prop.tscn" id="90_deco"]
 
 [node name="Level03" unique_id=1997439110 instance=ExtResource("1_base")]
+back_wall_stripes = false
 background_theme = 2
 background_seed = 33
 background_density = 0.55
@@ -39,7 +40,7 @@ projectile_speed = 110.0
 [node name="HintTimeSlow" parent="." index="15" unique_id=1989298855 instance=ExtResource("4_hint")]
 z_index = -7
 position = Vector2(168, 384)
-keys = PackedStringArray("SHIFT", "+", "WHEEL DOWN")
+keys = PackedStringArray("SHIFT", "+", "WHEEL DOWN", "/", "S")
 text_id = "hint_time_slow"
 
 [node name="ElectricFloor" parent="." index="16" unique_id=602909938 instance=ExtResource("3_floor")]

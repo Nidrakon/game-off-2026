@@ -1,0 +1,7 @@
+{
+	"floor_title": "FLOOR B{n}",
+	"floor_pizza": "Pizza: {n} floors up",
+	"floor_pizza_one": "Pizza: 1 floor up",
+	"floor_cleared": "B{n} cleared. Clones used: {c}",
+	"floor_cleared_flawless": "B{n} cleared. No clones needed!"
+}

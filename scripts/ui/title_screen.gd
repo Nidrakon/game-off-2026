@@ -5,6 +5,8 @@ extends Control
 ## - New Game fragt nach, wenn es schon einen Spielstand gibt (er wird
 ##   ueberschrieben).
 ## - Quit fehlt im Browser (ein Browser-Spiel kann sich nicht beenden).
+## Seit v0.84 mit dem Comic-Bild "Schweissen" aus dem Intro als Buehne, der
+## Schriftzug liegt darauf, die Knoepfe stehen darunter nebeneinander.
 ## Bedienbar mit Maus und Tastatur (Pfeiltasten, Enter). Texte aus
 ## dialogues/menu.json, Look aus MenuStyle (nur Palettenfarben).
 
@@ -33,7 +35,11 @@ func _ready() -> void:
 	theme = MenuStyle.make_theme()
 	_title.text = _text("menu_title")
 	_title.add_theme_color_override("font_color", MenuStyle.COLOR_TITLE)
-	_title.add_theme_font_size_override("font_size", 48)
+	_title.add_theme_font_size_override("font_size", 64)
+	# Dunkler Umriss, damit der Schriftzug auf dem Comic-Bild lesbar bleibt
+	# (seit v0.84 liegt er ueber dem Bild aus dem Intro).
+	_title.add_theme_color_override("font_outline_color", MenuStyle.COLOR_BG)
+	_title.add_theme_constant_override("outline_size", 12)
 	_new_game.text = _text("menu_new_game")
 	_continue.text = _text("menu_continue")
 	_quit.text = _text("menu_quit")
@@ -55,10 +61,27 @@ func _ready() -> void:
 	_quit.pressed.connect(_on_quit)
 	_yes.pressed.connect(_start_new_game)
 	_no.pressed.connect(_close_confirm)
+	_link_focus()
 	_set_menu_enabled(false)
 	await get_tree().create_timer(INPUT_DELAY).timeout
 	_set_menu_enabled(true)
 	(_continue if not _continue.disabled else _new_game).grab_focus()
+
+
+## Die Knoepfe stehen nebeneinander: Pfeiltasten links/rechts und hoch/runter
+## wechseln beide zwischen ihnen (hoch = links, runter = rechts).
+func _link_focus() -> void:
+	var buttons: Array[Button] = []
+	for b in [_new_game, _continue, _quit]:
+		if b.visible:
+			buttons.append(b)
+	for i in buttons.size():
+		var prev := buttons[(i - 1 + buttons.size()) % buttons.size()]
+		var next := buttons[(i + 1) % buttons.size()]
+		buttons[i].focus_neighbor_left = prev.get_path()
+		buttons[i].focus_neighbor_top = prev.get_path()
+		buttons[i].focus_neighbor_right = next.get_path()
+		buttons[i].focus_neighbor_bottom = next.get_path()
 
 
 func _unhandled_input(event: InputEvent) -> void:

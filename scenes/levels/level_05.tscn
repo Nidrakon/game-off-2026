@@ -58,7 +58,7 @@ upgrade = 2
 
 [node name="HintTimeFast" parent="." instance=ExtResource("8_hint")]
 position = Vector2(152, 344)
-keys = PackedStringArray("SHIFT", "+", "WHEEL UP")
+keys = PackedStringArray("SHIFT", "+", "WHEEL UP", "/", "W")
 text_id = "hint_time_fast"
 
 [node name="DecoAuto1" parent="." instance=ExtResource("90_deco")]

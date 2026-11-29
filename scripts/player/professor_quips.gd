@@ -7,7 +7,9 @@ extends Node
 ## Alle Zeiten in data/speech_settings.tres. Laeuft nur, solange das Spiel
 ## nicht pausiert ist; spricht nicht, wenn schon eine Blase steht.
 ## Seit v0.77 nur, wenn der Professor still steht ("idle_required"); die
-## Blase verschwindet, sobald er laeuft oder springt.
+## Blase verschwindet, sobald er laeuft oder springt. Seit v0.84 kommt der
+## Respawn-Spruch sofort nach dem Erscheinen und bleibt mindestens
+## "respawn_min_time" stehen, auch wenn er gleich losrennt.
 
 @export var settings: SpeechSettings = preload("res://data/speech_settings.tres")
 
@@ -60,19 +62,13 @@ func say_respawn() -> void:
 	if lines.is_empty():
 		return
 	var text := str(lines[randi() % lines.size()]).replace("{n}", str(SaveGame.clone_number))
-	SpeechBubble.say_text(_professor, text, 64.0, true)
+	var bubble := SpeechBubble.say_text(_professor, text, 64.0, true)
+	bubble.dismiss_grace = settings.respawn_min_time
 
 
 func _check_respawn() -> void:
 	if not SaveGame.take_respawn_pending() or randf() > settings.respawn_chance:
 		return
 	await get_tree().create_timer(settings.respawn_delay, false).timeout
-	# Auf einen ruhigen Moment warten; laeuft er sofort los, entfaellt der Spruch.
-	var waited := 0.0
-	while is_instance_valid(_professor) and not _professor.get("is_dead") and SpeechBubble.is_speaker_moving(_professor):
-		if waited >= settings.respawn_max_wait:
-			return
-		await get_tree().process_frame
-		waited += get_process_delta_time()
 	if is_instance_valid(_professor) and not _professor.get("is_dead"):
 		say_respawn()

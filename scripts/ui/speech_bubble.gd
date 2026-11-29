@@ -25,6 +25,9 @@ var _time_left := 0.0
 var _panel: PanelContainer
 var _dismiss_on_move := false
 var _age := 0.0
+## Mindestzeit vor dem Verschwinden beim Laufen (Sekunden); Standard
+## DISMISS_GRACE, der Respawn-Spruch setzt sie hoeher.
+var dismiss_grace := DISMISS_GRACE
 
 
 ## Einstellungen (Lesezeit), gemeinsam mit den Spruechen des Professors.
@@ -124,7 +127,7 @@ func _process(delta: float) -> void:
 	_time_left -= delta
 	_age += delta
 	_place_panel()
-	if _time_left <= 0.0 or (_dismiss_on_move and _age >= DISMISS_GRACE and is_speaker_moving(get_parent())):
+	if _time_left <= 0.0 or (_dismiss_on_move and _age >= dismiss_grace and is_speaker_moving(get_parent())):
 		queue_free()
 
 

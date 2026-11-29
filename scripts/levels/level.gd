@@ -48,6 +48,10 @@ extends Node2D
 		background_density = value
 		_queue_background()
 ## Rueckwand passend zum Thema einfaerben (Muster bleibt erhalten).
+## Warnstreifen der Rueckwand ueber dem Boden zeigen (seit v0.84). Aus in
+## Leveln mit Starkstrom-Boden, damit Deko-Streifen nicht wie die Gefahr
+## aussehen; beim Start ersetzt das normale Wandmuster sie.
+@export var back_wall_stripes := true
 @export var tint_back_wall := true:
 	set(value):
 		tint_back_wall = value
@@ -80,6 +84,8 @@ func _ready() -> void:
 		Upgrades.unlock(upgrade)
 	if auto_camera_limits:
 		_fit_camera_to_ground()
+	if not back_wall_stripes:
+		_remove_wall_stripes(get_node_or_null("BackWall") as TileMapLayer)
 	SaveGame.on_level_started(scene_file_path)
 	Sound.play_ambient(AMBIENT_IDS[background_theme])
 	Sound.play_music(get_music_id())
@@ -218,6 +224,20 @@ func _hide_wall_seams(wall: TileMapLayer, ground: TileMapLayer) -> void:
 		_copy_wall_cell(wall, Vector2i(right, y), Vector2i(right - 4, y))
 	for x in range(left, right + 1):
 		_copy_wall_cell(wall, Vector2i(x, top), Vector2i(x, top + 4))
+
+
+## Ersetzt alle Warnstreifen der Rueckwand durch das Wandmuster 4 Zeilen
+## darueber (das Muster wiederholt sich alle 4 Tiles).
+func _remove_wall_stripes(wall: TileMapLayer) -> void:
+	if wall == null:
+		return
+	for cell in wall.get_used_cells():
+		var coords := wall.get_cell_atlas_coords(cell)
+		if coords.x % 4 == 3 and coords.y == 1:
+			var from := cell + Vector2i(0, -4)
+			if wall.get_cell_atlas_coords(from).y == 1 and wall.get_cell_atlas_coords(from).x % 4 == 3:
+				from = cell + Vector2i(-1, 0)
+			_copy_wall_cell(wall, cell, from)
 
 
 func _copy_wall_cell(wall: TileMapLayer, to: Vector2i, from: Vector2i) -> void:

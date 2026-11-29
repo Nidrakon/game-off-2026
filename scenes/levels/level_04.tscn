@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/deco_prop.tscn" id="90_deco"]
 
 [node name="Level04" unique_id=672725440 instance=ExtResource("1_base")]
+back_wall_stripes = false
 background_theme = 3
 background_seed = 44
 background_density = 0.5

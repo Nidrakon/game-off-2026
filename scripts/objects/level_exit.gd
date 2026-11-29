@@ -22,6 +22,13 @@ const BLINK_TIME := 0.4
 # Farben aus der Palette: Pfeil hell und dunkel.
 const COLOR_ARROW := Color("1ebc73")
 const COLOR_ARROW_DARK := Color("165a4c")
+## Leuchtschild "EXIT" ueber der Tuer (seit v0.84), damit man den Ausgang
+## nicht mit dem kaputten Fahrstuhl verwechselt. Buchstaben 3 x 5 Pixel,
+## doppelt gross gemalt (scharf, nur Palettenfarben).
+const SIGN_SCALE := 2.0
+const SIGN_LETTERS := ["111100110100111", "101101010101101", "111010010010111", "111010010010010"]
+const COLOR_SIGN_BACK := Color("2e222f")
+const COLOR_SIGN_EDGE := Color("625565")
 
 var _used := false
 var _blink_left := BLINK_TIME
@@ -78,3 +85,23 @@ func _draw() -> void:
 	draw_rect(Rect2(-2, -59, 4, 1), color)
 	draw_rect(Rect2(-3, -58, 6, 1), color)
 	draw_rect(Rect2(-1, -57, 2, 3), color)
+	_draw_sign()
+
+
+## Leuchtschild "EXIT" mittig ueber der Tuer.
+func _draw_sign() -> void:
+	var letter_w := 3.0 * SIGN_SCALE
+	var gap := SIGN_SCALE
+	var text_w := SIGN_LETTERS.size() * letter_w + (SIGN_LETTERS.size() - 1) * gap
+	var text_h := 5.0 * SIGN_SCALE
+	var pad := 2.0
+	var box := Rect2(-floorf(text_w * 0.5) - pad - 1, -SIZE.y - 4 - text_h - pad * 2 - 2, text_w + pad * 2 + 2, text_h + pad * 2 + 2)
+	draw_rect(box, COLOR_SIGN_EDGE)
+	draw_rect(box.grow(-1), COLOR_SIGN_BACK)
+	var x := box.position.x + 1 + pad
+	var y := box.position.y + 1 + pad
+	for letter in SIGN_LETTERS:
+		for i in 15:
+			if letter[i] == "1":
+				draw_rect(Rect2(x + (i % 3) * SIGN_SCALE, y + (i / 3) * SIGN_SCALE, SIGN_SCALE, SIGN_SCALE), COLOR_ARROW)
+		x += letter_w + gap

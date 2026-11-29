@@ -31,6 +31,9 @@ var test_mode := false
 var current_level := ""
 ## Nummer des aktuellen Klons (Doku 2.6): beginnt bei 1, jeder Tod zaehlt hoch.
 var clone_number := 1
+## Klon-Nummer beim ersten Betreten des aktuellen Levels (seit v0.84, fuer
+## "Clones used" in der Etagenanzeige). Bleibt beim Neustart nach dem Tod.
+var level_start_clone := 1
 # Ist der Professor seit dem letzten Erscheinen gestorben? (Respawn-Spruch)
 var _respawn_pending := false
 var _flags := {}
@@ -64,6 +67,7 @@ func get_data() -> Dictionary:
 		"upgrades": Array(Upgrades.get_ids()),
 		"flags": _flags.keys(),
 		"clone": clone_number,
+		"level_clone": level_start_clone,
 	}
 
 
@@ -71,6 +75,7 @@ func get_data() -> Dictionary:
 func apply_data(data: Dictionary) -> void:
 	current_level = str(data.get("level", ""))
 	clone_number = maxi(1, int(data.get("clone", 1)))
+	level_start_clone = clampi(int(data.get("level_clone", clone_number)), 1, clone_number)
 	_respawn_pending = false
 	Upgrades.set_ids(PackedStringArray(data.get("upgrades", [])))
 	_flags.clear()
@@ -133,8 +138,17 @@ func take_respawn_pending() -> bool:
 func on_level_started(scene_path: String) -> void:
 	if LevelFlow.index_of(scene_path) < 0:
 		return
-	current_level = LevelFlow.get_level_id(scene_path)
+	var level_id := LevelFlow.get_level_id(scene_path)
+	if level_id != current_level:
+		level_start_clone = clone_number
+	current_level = level_id
 	save_game()
+
+
+## Wie viele Klone hat das aktuelle Level bisher gekostet (Tode seit dem
+## ersten Betreten)?
+func clones_this_level() -> int:
+	return maxi(0, clone_number - level_start_clone)
 
 
 ## Szene zur Level-Kennung; unbekannt = erstes Level.

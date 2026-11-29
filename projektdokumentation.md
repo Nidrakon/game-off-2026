@@ -2079,7 +2079,9 @@ Saegeblatt) und in Level 7/8 keine Wanduhr (Verwechslung mit den
 Zeitschaltuhren). Das Spiel selbst ist unveraendert.
 
 **Level 9 (seit v0.86):** Die Lichtschranke oeffnet die Tuer (Aktion
-"einschalten", bleibt offen). Test `tests/test_level09.gd`.
+"einschalten", bleibt offen). Level 10 (seit v0.87) ebenso; dort
+stehen alle vier Upgrades in `required_upgrades`. Test
+`tests/test_level09.gd` (beide Level).
 
 **Level-Themen (seit v0.81, Wunsch des Nutzers):** Aus den sechs
 Rueckwand-Stilen sind sechs Themen geworden, die von Level zu Level reihum

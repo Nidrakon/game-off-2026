@@ -1,0 +1,92 @@
+[gd_scene format=3 uid="uid://hklg5o3iwjh6"]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/level_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/objects/steam_vent.tscn" id="2_sqmjf"]
+[ext_resource type="PackedScene" path="res://scenes/objects/impact_switch.tscn" id="3_gw5sx"]
+[ext_resource type="PackedScene" path="res://scenes/objects/deadly_laser.tscn" id="4_gnb3t"]
+[ext_resource type="PackedScene" path="res://scenes/objects/projectile_launcher.tscn" id="5_hh2oi"]
+[ext_resource type="PackedScene" path="res://scenes/objects/flying_platform.tscn" id="6_gnb3t"]
+[ext_resource type="PackedScene" path="res://scenes/objects/door.tscn" id="7_qblg5"]
+[ext_resource type="PackedScene" path="res://scenes/objects/solid_block.tscn" id="8_7e7ni"]
+[ext_resource type="PackedScene" path="res://scenes/objects/magnet.tscn" id="9_7e7ni"]
+[ext_resource type="PackedScene" path="res://scenes/objects/light_barrier.tscn" id="10_hkd47"]
+
+[node name="Level10" unique_id=1182840957 instance=ExtResource("1_base")]
+required_upgrades = Array[int]([3, 2, 1, 0])
+
+[node name="SteamVent" parent="." index="14" unique_id=1153764379 instance=ExtResource("2_sqmjf")]
+position = Vector2(144, 464)
+
+[node name="ImpactSwitch" parent="." index="15" unique_id=410992135 instance=ExtResource("3_gw5sx")]
+position = Vector2(936, 360)
+
+[node name="ImpactSwitch2" parent="." index="16" unique_id=2092818724 instance=ExtResource("3_gw5sx")]
+position = Vector2(936, 312)
+
+[node name="DeadlyLaser" parent="." index="17" unique_id=1018916585 instance=ExtResource("4_gnb3t")]
+position = Vector2(24, 392)
+rotation = 1.5707964
+beam_end = Vector2(0, -912)
+
+[node name="ProjectileLauncher" parent="." index="18" unique_id=1525819985 instance=ExtResource("5_hh2oi")]
+position = Vector2(32, 360)
+first_shot_delay = 3.0
+time_shifter = false
+
+[node name="ProjectileLauncher2" parent="." index="19" unique_id=765124004 instance=ExtResource("5_hh2oi")]
+position = Vector2(32, 312)
+time_shifter = false
+
+[node name="FlyingPlatform" parent="." index="20" unique_id=1217219993 instance=ExtResource("6_gnb3t")]
+position = Vector2(768, 232)
+travel = Vector2(0, 250)
+
+[node name="Door" parent="." index="21" unique_id=1425051204 instance=ExtResource("7_qblg5")]
+position = Vector2(872, 456)
+
+[node name="SolidBlock" parent="." index="22" unique_id=894052758 instance=ExtResource("8_7e7ni")]
+position = Vector2(864, 400)
+collision_mask = 0
+size_tiles = Vector2i(5, 1)
+
+[node name="Magnet" parent="." index="23" unique_id=857993742 instance=ExtResource("9_7e7ni")]
+position = Vector2(40, 16)
+collision_mask = 0
+on_time = 30.0
+off_time = 0.1
+always_on = true
+reach = 200.0
+
+[node name="LightBarrier" parent="." index="24" unique_id=753400956 node_paths=PackedStringArray("targets") instance=ExtResource("10_hkd47")]
+position = Vector2(792, 136)
+beam_end = Vector2(0, -112)
+targets = [NodePath("../Door")]
+action = 1
+
+[node name="SolidBlock2" parent="." index="25" unique_id=192732821 instance=ExtResource("8_7e7ni")]
+position = Vector2(80, 176)
+collision_mask = 0
+size_tiles = Vector2i(8, 1)
+
+[node name="SolidBlock3" parent="." index="26" unique_id=277029430 instance=ExtResource("8_7e7ni")]
+position = Vector2(720, 144)
+collision_mask = 0
+size_tiles = Vector2i(8, 1)
+
+[node name="Magnet2" parent="." index="27" unique_id=693448295 instance=ExtResource("9_7e7ni")]
+position = Vector2(944, 56)
+rotation = 1.5707964
+collision_mask = 0
+reach = 700.0
+lift_speed = 1132.0
+time_shifter = false
+
+[node name="SolidBlock4" parent="." index="28" unique_id=837629735 instance=ExtResource("8_7e7ni")]
+position = Vector2(368, 176)
+collision_mask = 0
+size_tiles = Vector2i(3, 1)
+
+[node name="SolidBlock5" parent="." index="29" unique_id=310656183 instance=ExtResource("8_7e7ni")]
+position = Vector2(560, 176)
+collision_mask = 0
+size_tiles = Vector2i(3, 1)

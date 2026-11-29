@@ -51,6 +51,10 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 > - Was technisch im Detail passiert ist, steht in Git; was jetzt gilt, steht
 >   in der Projektdokumentation. Das Protokoll wiederholt beides nicht.
 
+**v0.87 - 2026-11-29: Lichtschranke in Level 10**
+
+- Level 10: Die Lichtschranke oeffnet die Tuer (bleibt offen); Level 10 bringt beim Direktstart alle Upgrades mit. Level 10 steht in der Reihenfolge. Test fuer Level 9 und 10.
+
 **v0.86 - 2026-11-29: Raketen nur vorn toedlich, Hinweise im Bedienfeld, Lichtschranke in Level 9**
 
 - Waagrechte Raketen sind nur noch an der Spitze toedlich, nicht mehr am Heck.

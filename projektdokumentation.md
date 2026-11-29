@@ -1536,6 +1536,10 @@ Offene Punkte:
 - `scenes/objects/door.tscn` (16 x 80, Ebene 1, Node in der Mitte der
   geschlossenen Tuer). Im Inspector: `travel` (Weg von zu nach auf, Standard
   80 px nach oben), `move_time` (Standard 0,4 s), `start_open`.
+- **Gedrehte Tuer (seit v0.89, Wunsch des Nutzers):** `travel` dreht sich
+  mit der Tuer. Um 90 Grad gedreht (`rotation` = 90) liegt sie waagrecht und
+  gleitet mit dem Standardwert nach rechts auf, bei -90 nach links. In
+  Level 9 so eingesetzt (verschwindet rechts in der Wand).
 - Signal-Empfaenger: `activate()` = oeffnen, `deactivate()` = schliessen,
   `toggle()` = umschalten. Oeffnen und Schliessen laufen in der Zeitblase
   langsamer oder schneller.
@@ -2088,6 +2092,13 @@ Zeitschaltuhren). Das Spiel selbst ist unveraendert.
 "einschalten", bleibt offen). Level 10 (seit v0.87) ebenso; dort
 stehen alle vier Upgrades in `required_upgrades`. Test
 `tests/test_level09.gd` (beide Level).
+
+**Level 10, Laser (seit v0.89, Wunsch des Nutzers):** Der Laser brennt
+dauerhaft (`always_on`) und geht nur aus, wenn beide Raketen gleichzeitig
+(hoechstens 0,3 s auseinander) auf die zwei Trefferflaechen schlagen:
+Gleichzeitig-Schalter `SyncGate` (Aktion "ausschalten", `one_shot` aus)
+ueber den Trefferflaechen. Nach 10 s geht er von selbst wieder an
+(`reactivate_after`, mit Warnung). Test `tests/test_level10.gd`.
 
 **Level-Themen (seit v0.81, Wunsch des Nutzers):** Aus den sechs
 Rueckwand-Stilen sind sechs Themen geworden, die von Level zu Level reihum

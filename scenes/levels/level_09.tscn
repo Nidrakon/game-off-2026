@@ -70,4 +70,4 @@ size_tiles = Vector2i(1, 11)
 
 [node name="Door" parent="." index="24" unique_id=276260720 instance=ExtResource("9_ji8tr")]
 position = Vector2(904, 328)
-rotation = -1.5707964
+rotation = 1.5707964

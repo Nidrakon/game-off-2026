@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/solid_block.tscn" id="8_7e7ni"]
 [ext_resource type="PackedScene" path="res://scenes/objects/magnet.tscn" id="9_7e7ni"]
 [ext_resource type="PackedScene" path="res://scenes/objects/light_barrier.tscn" id="10_hkd47"]
+[ext_resource type="PackedScene" path="res://scenes/objects/sync_gate.tscn" id="11_sync"]
 
 [node name="Level10" unique_id=1182840957 instance=ExtResource("1_base")]
 required_upgrades = Array[int]([3, 2, 1, 0])
@@ -27,6 +28,8 @@ position = Vector2(936, 312)
 position = Vector2(24, 392)
 rotation = 1.5707964
 beam_end = Vector2(0, -912)
+always_on = true
+reactivate_after = 10.0
 
 [node name="ProjectileLauncher" parent="." index="18" unique_id=1525819985 instance=ExtResource("5_hh2oi")]
 position = Vector2(32, 360)
@@ -90,3 +93,10 @@ size_tiles = Vector2i(3, 1)
 position = Vector2(560, 176)
 collision_mask = 0
 size_tiles = Vector2i(3, 1)
+
+[node name="SyncGate" parent="." index="30" unique_id=1630492817 node_paths=PackedStringArray("sources", "targets") instance=ExtResource("11_sync")]
+position = Vector2(926, 280)
+sources = [NodePath("../ImpactSwitch"), NodePath("../ImpactSwitch2")]
+targets = [NodePath("../DeadlyLaser")]
+action = 2
+one_shot = false

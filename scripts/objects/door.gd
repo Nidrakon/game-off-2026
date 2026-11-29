@@ -11,6 +11,8 @@ extends AnimatableBody2D
 ## Die Werte gehoeren zum Level und werden je Tuer im Inspector gesetzt.
 
 ## Weg von geschlossen nach offen (Pixel). (0, -80) = um die eigene Hoehe nach oben.
+## Dreht sich mit der Tuer (seit v0.89): um 90 Grad gedreht (rotation = 90)
+## gleitet sie mit dem Standardwert nach rechts auf, bei -90 nach links.
 @export var travel := Vector2(0, -80)
 ## Dauer des Oeffnens bzw. Schliessens bei normalem Tempo (Sekunden).
 @export var move_time := 0.4
@@ -82,4 +84,4 @@ func _physics_process(delta: float) -> void:
 
 
 func _position_at(progress: float) -> Vector2:
-	return _closed_position + travel * progress
+	return _closed_position + travel.rotated(rotation) * progress

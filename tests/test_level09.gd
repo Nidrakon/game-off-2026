@@ -30,6 +30,11 @@ func check_level(path: String) -> void:
 	SignalSender.send(barrier.targets, barrier.action, barrier)
 	for i in 60: await physics_frame
 	check(n + "Tuer geht auf", door.position.distance_to(closed) > 40.0, "%s -> %s" % [closed, door.position])
+	# Der Weg dreht sich mit der Tuer (v0.89): gedreht nach rechts, sonst nach oben.
+	var expected: Vector2 = door.travel.rotated(door.rotation)
+	check(n + "Tuer oeffnet in ihre gedrehte Richtung", (door.position - closed).dot(expected) > 0.9 * expected.length_squared(), "%s, erwartet %s" % [door.position - closed, expected])
+	if path.ends_with("level_09.tscn"):
+		check(n + "Gedrehte Tuer gleitet nach rechts", door.position.x - closed.x > 40.0 and absf(door.position.y - closed.y) < 1.0)
 	SignalSender.send(barrier.targets, barrier.action, barrier)
 	for i in 60: await physics_frame
 	check(n + "Zweites Durchqueren laesst sie offen", door.position.distance_to(closed) > 40.0)

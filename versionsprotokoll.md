@@ -51,6 +51,12 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 > - Was technisch im Detail passiert ist, steht in Git; was jetzt gilt, steht
 >   in der Projektdokumentation. Das Protokoll wiederholt beides nicht.
 
+**v0.89 - 2026-11-29: Gedrehte Tuer in Level 9, Laser-Raetsel in Level 10**
+
+- Tueren oeffnen in ihre gedrehte Richtung; die Tuer in Level 9 liegt waagrecht und gleitet nach rechts auf.
+- Level 10: Der Laser brennt dauerhaft und geht nur fuer 10 s aus, wenn beide Raketen gleichzeitig die Trefferflaechen treffen.
+- Geprueft: `test_level09` (9), neuer Test `test_level10` (8), Bildaufnahmen von Level 9 und 10.
+
 **v0.88 - 2026-11-29: Einschlag-Effekt der Raketen**
 
 - Trifft eine Rakete etwas, spruehen kleine Funken und Rauch von der Trefferstelle weg.

@@ -12,7 +12,7 @@ func _initialize() -> void:
 	root.get_node("SaveGame").test_mode = true
 	var sfx = root.get_node("Sfx")
 	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/music.json"))
-	check("Acht Songs in der Tabelle", table.size() == 8, str(table.keys()))
+	check("Neun Songs in der Tabelle", table.size() == 9, str(table.keys()))
 	var bad := []
 	for id in table:
 		var s = load("res://audio/music/%s.ogg" % table[id].file)
@@ -68,5 +68,17 @@ func _initialize() -> void:
 	check("Songname", sfx.get_music_name(6) == "Going Down (with Pizza)")
 	sfx.stop_music()
 	check("Musik aus", sfx.get_music_id() == 0)
+	await create_timer(1.0).timeout
+	# Intro und End-Comic sind mit Musik unterlegt (Song 2 bzw. 9) und
+	# nach der Ueberblendung wirklich hoerbar (Lautstaerke aus der Tabelle).
+	for scene_id in [["res://scenes/ui/intro.tscn", 2], ["res://scenes/ui/ending.tscn", 9]]:
+		change_scene_to_file(scene_id[0])
+		await create_timer(2.5).timeout
+		var p = sfx._music[sfx._music_active]
+		check("Musik in %s: Song %d hoerbar" % [scene_id[0].get_file(), scene_id[1]],
+			sfx.get_music_id() == scene_id[1] and p.playing and p.volume_db > -6.0,
+			"id %d, spielt %s, %.1f dB" % [sfx.get_music_id(), p.playing, p.volume_db])
+	sfx.stop_music()
+	DirAccess.remove_absolute("user://savegame_test.json")
 	print("Fehler: %d" % fails)
 	quit(1 if fails else 0)

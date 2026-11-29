@@ -31,3 +31,6 @@ extends Resource
 ## Grundzeit und Zusatzzeit pro Zeichen, die eine Blase stehen bleibt.
 @export_range(0.5, 10.0, 0.1) var bubble_base_time := 2.0
 @export_range(0.0, 0.3, 0.005) var bubble_time_per_char := 0.05
+## Deckkraft der weissen Flaeche (0 = durchsichtig, 1 = deckend, seit
+## v0.87); Rand, Spitze und Text bleiben deckend. Ausnahme in Doku 1.7.
+@export_range(0.3, 1.0, 0.05) var bubble_fill_alpha := 0.75

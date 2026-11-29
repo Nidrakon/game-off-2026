@@ -38,6 +38,11 @@ const COLOR_HEAD := Color("cddf6c")
 const COLOR_CURSOR := Color("fbb954")
 const COLOR_CURSOR_LINE := Color("9e4539")
 
+## Eigenes Gehaeuse, Bildschirm und Raster zeichnen. Aus, wenn das
+## Bedienfeld ein Gehaeusebild hat: Dann ist der ganze Node der Bildschirm
+## und das Glas samt Raster kommt aus dem Bild.
+@export var draw_frame := true
+
 var _bubble: TimeBubble
 var _phase := 0.0
 var _dragging := false
@@ -84,6 +89,8 @@ func _find_bubble() -> TimeBubble:
 
 
 func _screen_rect() -> Rect2:
+	if not draw_frame:
+		return Rect2(Vector2.ZERO, size)
 	return Rect2(Vector2(SCREEN_MARGIN, SCREEN_MARGIN), size - Vector2(SCREEN_MARGIN, SCREEN_MARGIN) * 2.0)
 
 
@@ -130,7 +137,9 @@ func _set_stretch(value: Vector2) -> void:
 func _zoom(screen: Rect2) -> float:
 	var bubble := _find_bubble()
 	var longest_tip := bubble.settings.radius_max * (1.0 + 2.0 * (bubble.settings.stretch_max - 1.0))
-	return (screen.size.x * 0.5 - TRACE_MARGIN) / longest_tip
+	# Kuerzere Seite, damit das Ei auch auf einem nicht quadratischen
+	# Bildschirm in jeder Richtung ganz zu sehen ist.
+	return (minf(screen.size.x, screen.size.y) * 0.5 - TRACE_MARGIN) / longest_tip
 
 
 ## Position des Professors (Kreuz) auf dem Bildschirm: immer die Mitte.
@@ -154,11 +163,13 @@ func _trace_point(phase: float, screen: Rect2) -> Vector2:
 
 
 func _draw() -> void:
-	PanelStyle.draw_housing(self, Rect2(Vector2.ZERO, size))
 	var screen := _screen_rect()
-	PanelStyle.draw_face(self, screen.grow(1), COLOR_SCREEN)
-	# Raster: 4 x 4 Felder, Mittellinien durchgezogen
-	for i in range(1, 4):
+	if draw_frame:
+		PanelStyle.draw_housing(self, Rect2(Vector2.ZERO, size))
+		PanelStyle.draw_face(self, screen.grow(1), COLOR_SCREEN)
+	# Raster: 4 x 4 Felder, Mittellinien durchgezogen (mit Gehaeusebild kommt
+	# das Raster aus dem Bild)
+	for i in (range(1, 4) if draw_frame else []):
 		var x := screen.position.x + roundf(screen.size.x * i / 4.0)
 		var y := screen.position.y + roundf(screen.size.y * i / 4.0)
 		for k in range(int(screen.position.y), int(screen.end.y), 1 if i == 2 else 3):

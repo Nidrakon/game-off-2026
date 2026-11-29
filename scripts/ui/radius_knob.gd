@@ -16,6 +16,12 @@ const ANGLE_MIN := 135.0
 const ANGLE_MAX := 405.0
 const KNOB_RADIUS := 14.0
 
+## Eigenes Gehaeuse und Skala zeichnen. Aus, wenn das Bedienfeld ein
+## Gehaeusebild hat: Dann sitzt der Knopf (Radius knob_radius) in dessen
+## Fassung in der Mitte des Nodes.
+@export var draw_frame := true
+@export var knob_radius := KNOB_RADIUS
+
 var _bubble: TimeBubble
 var _dragging := false
 
@@ -85,20 +91,23 @@ func _find_bubble() -> TimeBubble:
 
 
 func _draw() -> void:
-	PanelStyle.draw_housing(self, Rect2(Vector2.ZERO, size))
+	if draw_frame:
+		PanelStyle.draw_housing(self, Rect2(Vector2.ZERO, size))
 	if not is_unlocked():
 		PanelStyle.draw_cover(self, Rect2(Vector2.ZERO, size))
 		return
 	var center := (size * 0.5).floor()
-	# Skala: Striche fuer klein, Mitte, gross
-	for i in 5:
+	var r := knob_radius
+	# Skala: Striche fuer klein, Mitte, gross (mit Gehaeusebild hat die
+	# Fassung im Bild schon einen Ring)
+	for i in (5 if draw_frame else 0):
 		var a := deg_to_rad(lerpf(ANGLE_MIN, ANGLE_MAX, i / 4.0))
 		var dir := Vector2.from_angle(a)
-		draw_line(center + dir * (KNOB_RADIUS + 2), center + dir * (KNOB_RADIUS + 5), PanelStyle.COLOR_OUTLINE, 1.0)
+		draw_line(center + dir * (r + 2), center + dir * (r + 5), PanelStyle.COLOR_OUTLINE, 1.0)
 	# Knopf mit Zeiger
-	draw_circle(center, KNOB_RADIUS, PanelStyle.COLOR_OUTLINE, true, -1.0, false)
-	draw_circle(center, KNOB_RADIUS - 1, PanelStyle.COLOR_SHADOW, true, -1.0, false)
-	draw_circle(center - Vector2(1, 1), KNOB_RADIUS - 3, PanelStyle.COLOR_BODY, true, -1.0, false)
+	draw_circle(center, r, PanelStyle.COLOR_OUTLINE, true, -1.0, false)
+	draw_circle(center, r - 1, PanelStyle.COLOR_SHADOW, true, -1.0, false)
+	draw_circle(center - Vector2(1, 1), r - 3, PanelStyle.COLOR_BODY, true, -1.0, false)
 	var angle := deg_to_rad(lerpf(ANGLE_MIN, ANGLE_MAX, get_fraction()))
-	draw_line(center, center + Vector2.from_angle(angle) * (KNOB_RADIUS - 3), PanelStyle.COLOR_ACCENT, 2.0)
+	draw_line(center, center + Vector2.from_angle(angle) * (r - 3), PanelStyle.COLOR_ACCENT, 2.0)
 	draw_circle(center, 2.0, PanelStyle.COLOR_OUTLINE, true, -1.0, false)

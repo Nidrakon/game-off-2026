@@ -41,6 +41,8 @@ func _initialize() -> void:
 	if b:
 		var w: float = b._panel.size.x
 		check("Blase klein (hoechstens 150 px breit)", w <= 150.0, "%.0f px" % w)
+		var fill: Color = b.fill_color()
+		check("Blase leicht durchscheinend", fill.a > 0.3 and fill.a < 1.0, "%.2f" % fill.a)
 	# Losrennen: Spruch verschwindet sofort
 	Input.action_press("move_left")
 	await wait(0.5)

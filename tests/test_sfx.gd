@@ -73,5 +73,22 @@ func _initialize() -> void:
 	check("Landung meldet Fallgeschwindigkeit", landed[0] > 0.0, str(landed[0]))
 	sfx.stop_ambient()
 	check("Ambient aus", sfx.get_ambient_id() == "")
+	# Comic: jedes Bild in Intro und Ende hat einen kurzen Sound (max. 3 s),
+	# ausser dem Fahrstuhl im Abspann (der hat sein "Ding") und dem
+	# erschrockenen Professor im Intro (bewusst still).
+	var no_sound := []
+	for path in ["res://scripts/ui/intro.gd", "res://scripts/ui/ending.gd"]:
+		var script: GDScript = load(path)
+		var seen := {}
+		for step in script.STEPS:
+			for name in step:
+				if seen.has(name) or name in ["e4", "s4_left"]:
+					continue
+				seen[name] = true
+				var id: String = script.PANEL_SOUND + name
+				var s = sfx._pick(id) if sfx.has(id) else null
+				if s == null or s.get_length() > 3.05:
+					no_sound.append(id)
+	check("Comic: Sound je Bild (max. 3 s)", no_sound.is_empty(), str(no_sound))
 	print("Fehler: %d" % fails)
 	quit(1 if fails else 0)

@@ -1,15 +1,16 @@
 class_name SpeechBubble
 extends Node2D
-## Sprechblase ueber einer Figur (Doku 2.8): weisser Kasten mit Umriss und
-## Spitze nach unten, Text aus dialogues/speech.json. Haengt an der Figur
+## Sprechblase ueber einer Figur (Doku 2.8): leicht durchscheinender weisser
+## Kasten mit Umriss und Spitze nach unten, Text aus dialogues/speech.json. Haengt an der Figur
 ## (folgt ihr) und verschwindet nach einer Zeit, die sich nach der Textlaenge
 ## richtet (data/speech_settings.tres). Das Spiel laeuft dabei weiter. Die
 ## Sprueche des Professors steuert scripts/player/professor_quips.gd.
-## Nur Palettenfarben.
+## Nur Palettenfarben; die Flaeche ist halbtransparent (Ausnahme in Doku 1.7,
+## Deckkraft bubble_fill_alpha in data/speech_settings.tres).
 
 ## Groesste Breite des Kastens (Pixel), danach wird umgebrochen. Klein
 ## gehalten (seit v0.77), damit die Blase moeglichst wenig vom Level
-## verdeckt; halbtransparent geht nicht (nur Palettenfarben, Doku 1.7).
+## verdeckt; dazu ist die Flaeche seit v0.87 leicht durchscheinend.
 const MAX_WIDTH := 140.0
 const FONT_SIZE := 10
 ## Beiplaudereien ("dismiss_on_move") verschwinden, sobald die Figur laeuft
@@ -82,16 +83,14 @@ func _build(text: String, height: float) -> void:
 	z_index = 50
 	_time_left = SETTINGS.bubble_base_time + SETTINGS.bubble_time_per_char * text.length()
 	position = Vector2(0, -height)
+	# Der Kasten selbst ist unsichtbar (nur 3 px Platz um den Text, der Rand
+	# liegt darin); Flaeche, Rand und Spitze zeichnet _draw(), damit die
+	# halbtransparente Flaeche nirgends ueber dem Rand liegt.
 	_panel = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = COLOR_FILL
-	style.border_color = COLOR_EDGE
-	style.set_border_width_all(1)
+	var style := StyleBoxEmpty.new()
 	style.set_content_margin_all(3)
-	style.anti_aliasing = false
 	_panel.add_theme_stylebox_override("panel", style)
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.show_behind_parent = true
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -139,11 +138,30 @@ static func is_speaker_moving(speaker: Node) -> bool:
 	return body.velocity.length() > MOVE_SPEED or not body.is_on_floor()
 
 
+## Flaechenfarbe mit der eingestellten Deckkraft.
+static func fill_color() -> Color:
+	return Color(COLOR_FILL, SETTINGS.bubble_fill_alpha)
+
+
 func _draw() -> void:
-	# Spitze nach unten zur Figur. Der Kasten wird vorher gezeichnet
-	# (show_behind_parent), so unterbricht die erste Zeile seinen Rand.
+	# Kasten (Text liegt als Kind darueber) und Spitze nach unten zur Figur.
+	# Jedes Pixel wird nur einmal gezeichnet: Die halbtransparente Flaeche
+	# liegt nie ueber dem Rand. Die Spitze unterbricht den unteren Rand.
+	var fill := fill_color()
+	var r := Rect2(_panel.position, _panel.size)
+	var bottom := r.end.y - 1.0
+	draw_rect(Rect2(r.position + Vector2.ONE, r.size - Vector2(2, 2)), fill)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), COLOR_EDGE)
+	draw_rect(Rect2(r.position.x, r.position.y + 1, 1, r.size.y - 2), COLOR_EDGE)
+	draw_rect(Rect2(r.end.x - 1, r.position.y + 1, 1, r.size.y - 2), COLOR_EDGE)
+	draw_rect(Rect2(r.position.x, bottom, maxf(0.0, -6.0 - r.position.x), 1), COLOR_EDGE)
+	draw_rect(Rect2(7, bottom, maxf(0.0, r.end.x - 7.0), 1), COLOR_EDGE)
 	for i in 6:
 		var half := 5 - i
-		draw_rect(Rect2(-half - 1, -6 + i, half * 2 + 3, 1), COLOR_EDGE)
+		var y := bottom + i
 		if half > 0:
-			draw_rect(Rect2(-half, -6 + i, half * 2 + 1, 1), COLOR_FILL)
+			draw_rect(Rect2(-half - 1, y, 1, 1), COLOR_EDGE)
+			draw_rect(Rect2(-half, y, half * 2 + 1, 1), fill)
+			draw_rect(Rect2(half + 1, y, 1, 1), COLOR_EDGE)
+		else:
+			draw_rect(Rect2(-1, y, 3, 1), COLOR_EDGE)

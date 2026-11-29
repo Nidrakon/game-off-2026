@@ -443,5 +443,95 @@
 		"pitch_var": 0.0,
 		"loop": true,
 		"bus": "Ambient"
+	},
+	"comic_intro_s1_left": {
+		"files": [
+			"comic_intro_s1_left"
+		],
+		"volume_db": -8,
+		"pitch_var": 0.0,
+		"loop": false,
+		"bus": "SFX"
+	},
+	"comic_intro_s1_right": {
+		"files": [
+			"comic_intro_s1_right"
+		],
+		"volume_db": -8,
+		"pitch_var": 0.0,
+		"loop": false,
+		"bus": "SFX"
+	},
+	"comic_intro_s2": {
+		"files": [
+			"comic_intro_s2"
+		],
+		"volume_db": -8,
+		"pitch_var": 0.0,
+		"loop": false,
+		"bus": "SFX"
+	},
+	"comic_intro_s3_left": {
+		"files": [
+			"comic_intro_s3_left"
+		],
+		"volume_db": -8,
+		"pitch_var": 0.0,
+		"loop": false,
+		"bus": "SFX"
+	},
+	"comic_intro_s3_right": {
+		"files": [
+			"comic_intro_s3_right"
+		],
+		"volume_db": -8,
+		"pitch_var": 0.0,
+		"loop": false,
+		"bus": "SFX"
+	},
+	"comic_intro_s4_right": {
+		"files": [
+			"comic_intro_s4_right"
+		],
+		"volume_db": -8,
+		"pitch_var": 0.0,
+		"loop": false,
+		"bus": "SFX"
+	},
+	"comic_ending_e1": {
+		"files": [
+			"comic_ending_e1"
+		],
+		"volume_db": -8,
+		"pitch_var": 0.0,
+		"loop": false,
+		"bus": "SFX"
+	},
+	"comic_ending_e2_left": {
+		"files": [
+			"comic_ending_e2_left"
+		],
+		"volume_db": -8,
+		"pitch_var": 0.0,
+		"loop": false,
+		"bus": "SFX"
+	},
+	"comic_ending_e2_right": {
+		"files": [
+			"comic_ending_e2_right"
+		],
+		"volume_db": -8,
+		"pitch_var": 0.0,
+		"loop": false,
+		"bus": "SFX"
+	},
+	"comic_ending_e3": {
+		"files": [
+			"comic_ending_e3"
+		],
+		"volume_db": -8,
+		"pitch_var": 0.0,
+		"loop": false,
+		"bus": "SFX"
 	}
 }

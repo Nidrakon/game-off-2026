@@ -51,6 +51,13 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 > - Was technisch im Detail passiert ist, steht in Git; was jetzt gilt, steht
 >   in der Projektdokumentation. Das Protokoll wiederholt beides nicht.
 
+**v1.0 - 2026-11-29: Abgabestand**
+
+- Der Nutzer erklaert das Spiel fuer fertig. Alle bis dahin offenen Arbeiten committet (neue Comic-Panels mit Retro Diffusion, Musik inkl. Song 9, Comic-Sounds, Bedienfeld-Gehaeuse, Aenderungen an Level 8 und 9).
+- Deko fuer Level 9 (Chemie) und Level 10 (Elektro).
+- README: Steuerung, vollstaendige Credits und KI-Angaben (Claude Code fuer Code, Musik, Sounds und Teile der Grafik; Retro Diffusion fuer Comic-Panels und Bedienfeld-Gehaeuse). Credits im Spiel ergaenzt.
+- Alle Tests, Palettenpruefung und Exporte (Web, Windows) geprueft; Git-Tag `v1.0`.
+
 **v0.90 - 2026-11-29: Tuer in Level 10 verschwindet oben in der Wand**
 
 - Die Tuer in Level 10 faehrt beim Oeffnen ueber beide Raketenbahnen in ein neues Wandstueck und blockiert keine Rakete mehr.
@@ -71,12 +78,24 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 
 - Level 10: Die Lichtschranke oeffnet die Tuer (bleibt offen); Level 10 bringt beim Direktstart alle Upgrades mit. Level 10 steht in der Reihenfolge. Test fuer Level 9 und 10.
 
+**v0.87 - 2026-11-29: Sprechblasen leicht durchscheinend**
+
+- Die weisse Flaeche der Sprechblasen scheint leicht durch (Deckkraft 0,75, `bubble_fill_alpha` in `data/speech_settings.tres`) und verdeckt weniger vom Level; Rand, Spitze und Text bleiben deckend.
+- Regel 1.7 ergaenzt: neue Ausnahme fuer die Sprechblasen-Flaeche (Wunsch des Nutzers), wie bei der Zeitblase.
+- Geprueft: test_speech (neue Pruefung der Deckkraft, Groesse unveraendert), Bildaufnahme im Level.
+
 **v0.86 - 2026-11-29: Raketen nur vorn toedlich, Hinweise im Bedienfeld, Lichtschranke in Level 9**
 
 - Waagrechte Raketen sind nur noch an der Spitze toedlich, nicht mehr am Heck.
 - Nach jedem Upgrade zeigt das Bedienfeld einen Hinweis auf das neue Steuerelement, bis man es das erste Mal benutzt.
 - Level 9: Die Lichtschranke oeffnet die Tuer.
 - Neue Tests `test_rocket_hitbox`, `test_upgrade_tips`, `test_level09`; alle Tests und Exporte geprueft.
+
+**v0.85 - 2026-11-29: Fahrstuhl schaukelt fluessig wie im Auto**
+
+- Im Abspann bewegt sich nur noch das Bild im Fahrstuhl-Panel, der Comic-Rahmen bleibt stehen (Rahmen als eigenes Bild `ending_e4_frame.png`).
+- Statt einzelner Ruckler schaukelt die Kabine gleichmaessig und fluessig (zwei ueberlagerte Schwingungen, hoechstens ein halber Bildpixel), auch um Bruchteile eines Pixels; neuer Shader `pixel_shift.gdshader` haelt die Kanten scharf.
+- Geprueft: test_ending (Bereich, fluessige Schritte, fester Rahmen), Bildaufnahme bei 0, 0,25 und 0,5 px Versatz.
 
 **v0.84 - 2026-11-29: Feinschliff nach Review (Titel, Etagenanzeige, Steuerung)**
 
@@ -111,6 +130,27 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 - Zoom 1,15 zurueckgenommen: Das ganze Level ist wieder immer sichtbar. Die Kamera zoomt leicht heraus und folgt dem Professor in einem schmalen Rand aus massiver Wand; so entsteht der Parallax-Effekt (Option `camera_follow_room`, Werkstatt aus).
 - Warnstreifen der Rueckwand unter den Aussenwaenden werden beim Start ersetzt, damit sie nicht ins Bild rutschen.
 - Level 8 (Umbau des Nutzers): Uhren wieder links zu links, rechts zu rechts, rechte Uhr 1,6 s versetzt; Deko neu verteilt.
+
+**v0.82 - 2026-11-27: Nachbesserung Fahrstuhl-Wackeln**
+
+- Die Kabine wackelt haeufiger (alle 0,6 bis 1,8 s), dafuer schwaecher (ein halber Bildpixel) und kuerzer.
+
+**v0.81 - 2026-11-27: Fahrstuhl im Abspann: Professor kaut genuesslich**
+
+- Neues Fahrstuhl-Panel aus Retro Diffusion: Biss, dann gut 5 s Kauen in wechselndem Tempo, danach der naechste Biss; ruhiger Hintergrund, klarer Pfeil nach unten.
+- Bilddauern kommen aus Aseprite (JSON neben dem Sheet); JSON-Dateien von Intro und Ende stehen jetzt im Export-Filter.
+- Die Kabine wackelt in zufaelligen Abstaenden kurz auf und ab (statt gleichmaessig zu ruckeln).
+- Geprueft: Palette OK, Tests (test_ending um Bilddauern und Wackeln erweitert), Bildaufnahme.
+
+**v0.80 - 2026-11-27: Schriftzug "TIME SHIFTER 3000" auf dem Bedienfeld**
+
+- Das Gehaeuse des Bedienfelds ist hoeher; oben steht auf einem Messingschild "TIME SHIFTER 3000" ueber die ganze Breite.
+- Geprueft: Palette OK, alle Tests gruen, Bildaufnahme mit allen Reglern.
+
+**v0.79 - 2026-11-27: Sound zu jedem Comic-Bild**
+
+- Jedes Bild in Intro und Ende spielt beim Erscheinen einen kurzen Sound passend zum Bild (bis 3 s): Waehlscheibe, Telefonklingel, Schweissen, Zapp, Lieferwagen, Ding-Dong, Nachtgrillen, Kartenleser, Fahrstuhltuer, Lotusfloete mit "Boing". Der erschrockene Professor (Intro 4 links) bleibt auf Wunsch des Nutzers still.
+- Geprueft: alle Tests gruen; `test_sfx` prueft, dass jedes Bild (ausser Fahrstuhl und erschrockenem Professor) einen Sound bis 3 s hat.
 
 **v0.78 - 2026-11-27: Leichter Zoom statt Parallax nach der Figur**
 
@@ -147,6 +187,14 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 
 - Das Bedienfeld des Time Shifters ist in der Level-Vorlage (und der Sandbox) ausgeblendet, damit es im Editor nicht die Sicht versperrt; im Spiel oeffnet Shift es wie bisher (neu in `test_upgrades` geprueft).
 
+**v0.72 - 2026-11-26: Einheitliche Lo-Fi-Musik, Musik im End-Comic, weichere Schritte**
+
+- Songs 1 bis 5 neu: alle im gleichen Vibe wie Song 7 und 8 (Tueftelspiel, entspannt, ein Hauch Lo-Fi, raetselhaft), 78 bis 90 BPM, Jazz-Akkorde, Vinyl; Melodien und Erkennungszeichen bleiben (Uhr-Ticken, Marimba, Klonk). Neues Instrument Spieluhr.
+- Neuer Song 9 "The Keycard" im End-Comic, blendet beim Fahrstuhl in Song 6 ueber (Song 6 unveraendert). Intro behaelt Song 2 (jetzt ebenfalls Lo-Fi).
+- Schritte des Professors etwas weniger metallisch (kuerzerer Ausklang, dumpferer Anschlag).
+- Alle Songs gleich laut (`data/music.json` -4 dB); Generator mit eigenem Zufall je Song.
+- Geprueft: alle Tests gruen (`test_ending` prueft Song 9, `test_music` prueft, dass Intro und End-Comic hoerbar Musik spielen), Pegel und Klangbalance der neuen Songs gemessen (gleich wie Song 7).
+
 **v0.71 - 2026-11-26: Uhren-Raetsel in Level 7, Level 8, Deko**
 
 - Level 7: zwei gleich schnelle, versetzte Zeitschaltuhren loesen je einen Raketenwerfer aus; die Tuer oeffnet nur, wenn beide Raketen fast gleichzeitig treffen. Mit dem Time Shifter eine Uhr in Gleichtakt bringen.
@@ -154,6 +202,12 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 - Level 8: Kopie von Level 7, am Anfang der Schrotthaufen "Form".
 - Level 2 bis 8: abwechslungsreiche Hintergruende (eigenes Thema je Level), Requisiten und hintere Rohre; Gameplay unveraendert, Musik wie vorher. Sprung-Hinweis in Level 2 etwas hoeher (verdeckte die Klonstation).
 - Tests: `test_level07` (Level 7 und 8), Level 8 in `test_upgrades`. Alle Tests, Exporte Web und Windows.
+
+**v0.70 - 2026-11-26: Bedienfeld des Time Shifters mit Metallgehaeuse**
+
+- Das Bedienfeld ist jetzt eine gruene Metallplatte mit Kabeln (Bild aus Retro Diffusion, `ui_time_shifter_housing`); Zeitregler, Oszilloskop und Drehknopf sitzen in ihren Fenstern.
+- Die Regler zeichnen ohne Gehaeuse nur noch die beweglichen Teile (`draw_frame`); der Zeitregler skaliert mit der Fenstergroesse.
+- Geprueft: Palette OK, alle Tests gruen, Bildaufnahmen mit allen Reglern und im gesperrten Zustand.
 
 **v0.69 - 2026-11-26: Abspann wieder im Fahrstuhl**
 

@@ -40,6 +40,10 @@ func _load_palette() -> Dictionary:
 ## Sucht rekursiv alle PNG-Dateien.
 func _find_png_files(dir_path: String) -> Array[String]:
 	var result: Array[String] = []
+	# Ordner mit .gdignore kommen nicht ins Spiel (z. B. Original-Backups und
+	# Referenzbilder in graphics/source/comic/) und werden nicht geprueft.
+	if FileAccess.file_exists(dir_path.path_join(".gdignore")):
+		return result
 	for sub_dir in DirAccess.get_directories_at(dir_path):
 		result.append_array(_find_png_files(dir_path.path_join(sub_dir)))
 	for file_name in DirAccess.get_files_at(dir_path):

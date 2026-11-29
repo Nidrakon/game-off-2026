@@ -64,7 +64,8 @@ CONFIG = {
     # Keine Wanduhr neben den Zeitschaltuhren (Verwechslung).
     '07': dict(seed=77, density=0.55, pipe_row=5, no_props=['wall_clock']),
     '08': dict(seed=88, density=0.55, pipe_row=6, no_props=['wall_clock']),
-    '09': dict(seed=99, density=0.55, pipe_row=None, deco=False),
+    '09': dict(seed=99, density=0.55, pipe_row=5),
+    '10': dict(seed=110, density=0.55, pipe_row=5),
 }
 
 

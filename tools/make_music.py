@@ -30,7 +30,7 @@ rng = np.random.default_rng(2026)
 # --- Grundbausteine ------------------------------------------------------------------------
 
 NOTE_PC = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
-CHORD_TYPES = {'maj9': [0, 4, 7, 11, 14], 'm9': [0, 3, 7, 10, 14], '9': [0, 4, 7, 10, 14], 'maj7': [0, 4, 7, 11], 'm7': [0, 3, 7, 10], 'm6': [0, 3, 7, 9], 'm': [0, 3, 7], '7': [0, 4, 7, 10], '': [0, 4, 7]}
+CHORD_TYPES = {'maj9': [0, 4, 7, 11, 14], 'm9': [0, 3, 7, 10, 14], '9': [0, 4, 7, 10, 14], 'maj7': [0, 4, 7, 11], 'm7': [0, 3, 7, 10], 'm6': [0, 3, 7, 9], 'add9': [0, 4, 7, 14], 'm': [0, 3, 7], '7': [0, 4, 7, 10], '': [0, 4, 7]}
 
 
 def midi_of(name):
@@ -219,6 +219,14 @@ def inst_lofi_pluck(f, dur, vel):
     return partials(phase(f, len(e)), len(e), ks, [1.0 / k for k in ks], decays) * e * vel
 
 
+def inst_musicbox(f, dur, vel):
+    """Spieluhr: zarter, glockiger Kamm-Ton, der lange ausklingt."""
+    e = env_adsr(max(dur, 0.5), 0.001, 0.9 * min(1.0, 600.0 / f) + 0.3, 0.0, 0.4)
+    n = len(e)
+    s = partials(phase(f, n), n, [1, 2.0, 3.0, 5.4], [1.0, 0.15, 0.12, 0.05], [1.2, 0.4, 0.15, 0.04])
+    return s * e * vel
+
+
 # Schlagzeug (f wird ignoriert)
 def drum_kick(f, dur, vel):
     n = int(0.35 * SR)
@@ -310,7 +318,7 @@ INSTRUMENTS = {
     'kick': drum_kick, 'snare': drum_snare, 'hat': drum_hat, 'shaker': drum_shaker, 'rim': drum_rim,
     'tick': drum_tick, 'tock': drum_tock, 'clank': drum_clank,
     'lofi_keys': inst_lofi_keys, 'lofi_bass': inst_lofi_bass, 'lofi_pluck': inst_lofi_pluck,
-    'lofi_kick': drum_lofi_kick, 'lofi_snare': drum_lofi_snare,
+    'lofi_kick': drum_lofi_kick, 'lofi_snare': drum_lofi_snare, 'musicbox': inst_musicbox,
 }
 
 
@@ -510,166 +518,208 @@ def bars(a, b):
     return range(a, b + 1)
 
 
+def lofi(s, lowpass=5000, crackle=0.9):
+    """Gemeinsamer Klang aller Spielsongs (seit v0.72): leicht ungenau,
+    gedaempfte Hoehen, Band-Leiern, Vinyl, leiser Zielpegel."""
+    s.humanize = 0.012
+    s.lowpass = lowpass
+    s.wow = 0.003
+    s.crackle = crackle
+    s.target_db = -21.0
+    return s
+
+
 def song_title():
-    """Song 1 "Time Shifter": Titel. c-Moll, 100 BPM, tickendes Arpeggio, geheimnisvoll-heldenhaft."""
-    s = Score(100, 32)
-    ch = ['Cm', 'Ab', 'Eb', 'Bb', 'Cm', 'Ab', 'Fm', 'G'] * 4
-    s.track('arp', 'chip', 0.32, -0.35, 0.3)
-    s.track('bass', 'bass', 0.9, 0.0, 0.05)
-    s.track('pad', 'pad', 0.35, 0.2, 0.5)
-    s.track('lead', 'lead', 0.55, 0.1, 0.35)
-    s.track('vibes', 'vibes', 0.55, 0.15, 0.4)
-    s.track('tick', 'tick', 0.1, 0.4, 0.1)
-    s.track('tock', 'tock', 0.12, -0.4, 0.1)
-    s.track('kick', 'kick', 0.8, 0.0, 0.05)
-    s.track('snare', 'snare', 0.35, 0.05, 0.25)
-    s.track('hat', 'hat', 0.18, 0.3, 0.1)
-    s.arp('arp', ch, bars(1, 32), [0, 1, 2, 3, 2, 1, 0, 1, 0, 1, 2, 3, 2, 1, 2, 3], vel=0.6)
-    s.bass('bass', ch, bars(1, 24), [(0, 'r', 0.9), (1, 'r', 0.4), (1.5, 'r', 0.4), (2, 'r', 0.9), (3, '5', 0.45), (3.5, 'o', 0.45)])
-    s.bass('bass', ch, bars(25, 32), [(0, 'r', 3.8)], vel=0.7)
-    s.block('pad', ch, bars(9, 32), [0], 3.9, 4, 0.5)
+    """Song 1 "Time Shifter": Titel. Lo-Fi, c-Moll, 78 BPM, leise tickende
+    Uhr, Spieluhr-Arpeggio, geheimnisvoll."""
+    s = lofi(Score(78, 32, swing=0.08), 4800)
+    ch = ['Cm9', 'Abmaj7', 'Ebmaj7', 'Bbadd9', 'Cm9', 'Abmaj7', 'Fm9', 'G7'] * 4
+    s.track('keys', 'lofi_keys', 0.38, -0.2, 0.4)
+    s.track('box', 'musicbox', 0.3, 0.35, 0.45)
+    s.track('bass', 'lofi_bass', 0.9, 0.0, 0.05)
+    s.track('pad', 'pad', 0.16, -0.1, 0.55)
+    s.track('tick', 'tick', 0.05, 0.4, 0.15)
+    s.track('tock', 'tock', 0.06, -0.4, 0.15)
+    s.track('kick', 'lofi_kick', 0.75, 0.0, 0.05)
+    s.track('snare', 'lofi_snare', 0.45, 0.05, 0.3)
+    s.track('hat', 'hat', 0.24, 0.25, 0.1)
+    s.track('vibes', 'vibes', 0.6, 0.15, 0.45)
+    s.track('flute', 'flute', 0.45, 0.1, 0.5)
+    s.block('keys', ch, bars(1, 32), [[0, 2.5], [0, 1.5]], 1.4, 3, 0.45)
+    s.arp('box', ch, bars(1, 32), [0, 2, 1, 3, 2, 4, 1, 3], step=0.5, octave=5, vel=0.4, length=1.6)
+    s.bass('bass', ch, bars(5, 32), [(0, 'r', 1.8), (2.5, '5', 0.8), (3.5, 'r', 0.4)])
+    s.block('pad', ch, bars(17, 32), [0], 3.9, 3, 0.45)
     s.drums('tick', 'x.......x.......', bars(1, 32))
     s.drums('tock', '....x.......x...', bars(1, 32))
-    s.drums('kick', 'x.......x.......', bars(9, 16))
-    s.drums('kick', 'x.......x.x.....', bars(17, 24))
-    s.drums('snare', '....x.......x...', bars(17, 24))
-    s.drums('hat', '..x...x...x...x.', bars(17, 24))
+    s.drums('kick', 'x......x..x.....', bars(9, 32))
+    s.drums('snare', '....x.......x...', bars(9, 28))
+    s.drums('hat', 'x.o.x.o.x.o.x.oo', bars(9, 32))
     m1 = ['G4:1.5 C5:0.5 Eb5:1 D5:1', 'C5:1.5 Bb4:0.5 Ab4:1 C5:1', 'Bb4:2 G4:1 Bb4:1', 'D5:3 r:1',
           'G4:1.5 C5:0.5 Eb5:1 G5:1', 'F5:1.5 Eb5:0.5 C5:2', 'Ab4:1 C5:1 F5:1 Eb5:1', 'D5:2 B4:2']
     m2 = ['C6:1 Bb5:0.5 G5:0.5 Eb5:1 G5:1', 'Ab5:1 G5:0.5 Eb5:0.5 C5:2', 'Eb5:0.5 F5:0.5 G5:1 Bb5:1 G5:1', 'F5:1 D5:1 Bb4:2',
           'C6:1 D6:0.5 Eb6:0.5 D6:1 C6:1', 'Ab5:1.5 G5:0.5 F5:1 Eb5:1', 'F5:1 Ab5:1 C6:1 Ab5:1', 'G5:2 F5:1 D5:1']
-    for i, m in enumerate(m1):
-        s.melody('lead', m, 9 + i)
-        s.melody('vibes', m, 25 + i, vel=0.7)
-    for i, m in enumerate(m2):
-        s.melody('lead', m, 17 + i)
+    for i in range(8):
+        s.melody('vibes', m1[i], 9 + i, vel=0.7)
+        s.melody('flute', m2[i], 17 + i, transpose=-12, vel=0.7)
+        s.melody('vibes', m1[i], 25 + i, transpose=12, vel=0.5)
     return s
 
 
 def song_intro():
-    """Song 2 "Pizza on the Line": Intro-Comic. F-Dur, 112 BPM, huepfend, verspielt."""
-    s = Score(112, 16)
-    ch = ['F', 'Dm', 'Gm', 'C7', 'F', 'Dm', 'Bb', 'C7'] * 2
-    s.track('bass', 'bass', 0.9, 0.0, 0.05)
-    s.track('stab', 'pluck', 0.45, -0.3, 0.25)
-    s.track('lead', 'chip', 1.0, 0.15, 0.3)
-    s.track('vibes', 'vibes', 0.6, 0.2, 0.35)
-    s.track('shaker', 'shaker', 0.25, 0.35, 0.05)
-    s.track('kick', 'kick', 0.6, 0.0, 0.05)
-    s.track('rim', 'rim', 0.18, -0.2, 0.2)
-    s.bass('bass', ch, bars(1, 16), [(0, 'r', 0.5), (2, '5', 0.5), (3.5, 'r', 0.25)])
-    s.block('stab', ch, bars(1, 16), [1, 3], 0.3, 4, 0.5)
-    s.drums('shaker', 'x.o.x.o.x.o.x.o.', bars(1, 16))
-    s.drums('kick', 'x.......x.......', bars(1, 16))
+    """Song 2 "Pizza on the Line": Intro-Comic. Lo-Fi, F-Dur, 84 BPM,
+    verspielt mit einem Hauch Geheimnis (gezupfte Akkorde, Vibraphon)."""
+    s = lofi(Score(84, 16, swing=0.1), 5200)
+    ch = ['Fmaj9', 'Dm9', 'Gm9', 'C9', 'Fmaj9', 'Dm9', 'Bbmaj7', 'C7'] * 2
+    s.track('keys', 'lofi_keys', 0.32, -0.2, 0.35)
+    s.track('pluck', 'lofi_pluck', 0.42, -0.35, 0.25)
+    s.track('bass', 'lofi_bass', 0.9, 0.0, 0.05)
+    s.track('vibes', 'vibes', 0.6, 0.2, 0.45)
+    s.track('box', 'musicbox', 0.4, 0.3, 0.45)
+    s.track('kick', 'lofi_kick', 0.7, 0.0, 0.05)
+    s.track('rim', 'rim', 0.5, -0.15, 0.2)
+    s.track('shaker', 'shaker', 0.2, 0.35, 0.05)
+    s.block('keys', ch, bars(1, 16), [0], 3.6, 3, 0.4)
+    s.block('pluck', ch, bars(1, 16), [[1.5, 3], [1, 2.5, 3.5]], 0.3, 4, 0.45)
+    s.bass('bass', ch, bars(1, 16), [(0, 'r', 1.4), (2, '5', 0.9), (3.5, 'r', 0.4)])
+    s.drums('kick', 'x......x..x.....', bars(1, 16))
     s.drums('rim', '....x.......x...', bars(1, 16))
+    s.drums('shaker', 'x.o.x.o.x.o.x.oo', bars(1, 16))
     a = ['A4:0.5 C5:0.5 F5:0.5 r:0.5 E5:0.5 F5:0.5 G5:1', 'A5:1 F5:0.5 D5:0.5 r:1 A4:1',
          'Bb4:0.5 D5:0.5 G5:0.5 r:0.5 F5:0.5 G5:0.5 A5:1', 'Bb5:1 G5:0.5 E5:0.5 C5:2',
          'A4:0.5 C5:0.5 F5:0.5 r:0.5 E5:0.5 F5:0.5 G5:1', 'A5:0.5 Bb5:0.5 A5:0.5 F5:0.5 D5:2',
          'D5:0.5 F5:0.5 Bb5:1 A5:0.5 G5:0.5 F5:1']
     for i, m in enumerate(a):
-        s.melody('lead', m, 1 + i, vel=0.7)
-        s.melody('vibes', m, 9 + i, vel=0.75)
-    s.melody('lead', 'E5:1 G5:1 C5:2', 8, vel=0.7)
-    s.melody('vibes', 'E5:0.5 F5:0.5 G5:0.5 Bb5:0.5 C6:2', 16, vel=0.75)
+        s.melody('vibes', m, 1 + i, vel=0.65)
+        s.melody('box', m, 9 + i, vel=0.6)
+    s.melody('vibes', 'E5:1 G5:1 C5:2', 8, vel=0.65)
+    s.melody('box', 'E5:0.5 F5:0.5 G5:0.5 Bb5:0.5 C6:2', 16, vel=0.6)
     return s
 
 
 def song_workshop():
-    """Song 3 "Tinkering": Werkstatt. G-Mixolydisch, 92 BPM, gemuetlich, Metall-Klonk als Backbeat."""
-    s = Score(92, 32, swing=0.08)
-    A = ['G', 'F', 'C', 'G', 'G', 'F', 'C', 'D']
-    B = ['Em', 'C', 'G', 'D', 'Em', 'C', 'D', 'D']
+    """Song 3 "Tinkering": Werkstatt. Lo-Fi, G-Mixolydisch, 84 BPM,
+    gemuetlich, Marimba, leiser Metall-Klonk auf dem Backbeat."""
+    s = lofi(Score(84, 32, swing=0.1), 5200)
+    A = ['G9', 'Fmaj9', 'Cmaj9', 'G9', 'G9', 'Fmaj9', 'Cmaj9', 'D9']
+    B = ['Em9', 'Cmaj9', 'G', 'D', 'Em9', 'Cmaj9', 'D', 'D9']
     ch = A + A + B + A
-    s.track('bass', 'bass', 0.85, 0.0, 0.05)
-    s.track('strum', 'pluck', 0.4, -0.35, 0.25)
-    s.track('mel', 'marimba', 0.75, 0.15, 0.3)
-    s.track('flute', 'flute', 0.4, 0.1, 0.4)
-    s.track('pad', 'pad', 0.28, 0.2, 0.5)
-    s.track('hat', 'hat', 0.16, 0.3, 0.05)
-    s.track('kick', 'kick', 0.6, 0.0, 0.05)
-    s.track('clank', 'clank', 0.32, -0.15, 0.25)
-    s.bass('bass', ch, bars(1, 32), [(0, 'r', 1.0), (1.5, 'r', 0.5), (2, '5', 1.0), (3, 'r', 0.5), (3.5, '3', 0.5)])
-    s.block('strum', ch, bars(1, 32), [1, 3], 0.4, 4, 0.5)
-    s.block('pad', ch, bars(17, 24), [0], 3.9, 4, 0.45)
-    s.drums('hat', 'x.o.x.o.x.o.x.o.', bars(1, 32))
-    s.drums('kick', 'x.....x...x.....', bars(9, 32))
+    s.track('keys', 'lofi_keys', 0.34, 0.2, 0.35)
+    s.track('strum', 'lofi_pluck', 0.4, -0.35, 0.25)
+    s.track('bass', 'lofi_bass', 0.9, 0.0, 0.05)
+    s.track('mel', 'marimba', 0.6, 0.15, 0.35)
+    s.track('flute', 'flute', 0.42, 0.1, 0.5)
+    s.track('kick', 'lofi_kick', 0.75, 0.0, 0.05)
+    s.track('snare', 'lofi_snare', 0.4, 0.05, 0.3)
+    s.track('clank', 'clank', 0.12, -0.15, 0.3)
+    s.track('hat', 'hat', 0.24, 0.3, 0.1)
+    s.block('keys', ch, bars(1, 32), [[0, 2.5], [0]], 1.8, 3, 0.4)
+    s.block('strum', ch, bars(1, 32), [1, 3], 0.4, 4, 0.45)
+    s.bass('bass', ch, bars(1, 32), [(0, 'r', 1.4), (1.5, 'r', 0.4), (2.5, '5', 0.9), (3.5, '3', 0.4)])
+    s.drums('hat', 'x.o.x.o.x.o.x.oo', bars(1, 32))
+    s.drums('kick', 'x......x..x.....', bars(9, 32))
+    s.drums('snare', '....x.......x...', bars(9, 32))
     s.drums('clank', '....x.......x...', bars(9, 32))
     ma = ['B4:1 D5:1 G5:1.5 F5:0.5', 'F5:1 C5:1 A4:2', 'G4:0.5 A4:0.5 C5:0.5 E5:0.5 G5:1 E5:1', 'D5:3 r:1',
           'B4:1 D5:1 G5:1 A5:0.5 B5:0.5', 'C6:1 A5:1 F5:2', 'E5:1 G5:0.5 E5:0.5 C5:1 E5:1', 'D5:2 F#5:1 A5:1']
     mb = ['G5:1.5 F#5:0.5 E5:1 B4:1', 'C5:1 E5:1 G5:2', 'B5:1.5 A5:0.5 G5:1 D5:1', 'F#5:2 A5:2',
           'G5:0.5 A5:0.5 B5:1 A5:1 G5:1', 'E5:1 G5:1 C6:2', 'A5:1 F#5:1 D5:1 E5:1', 'F#5:2 r:2']
-    for i, m in enumerate(ma):
-        s.melody('mel', m, 9 + i, vel=0.8)
-        s.melody('flute', m, 25 + i, transpose=-12, vel=0.8)
-    for i, m in enumerate(mb):
-        s.melody('mel', m, 17 + i, vel=0.8)
+    for i in range(8):
+        s.melody('mel', ma[i], 9 + i, vel=0.7)
+        s.melody('mel', mb[i], 17 + i, vel=0.7)
+        s.melody('flute', ma[i], 25 + i, transpose=-12, vel=0.7)
     return s
 
 
 def song_clockwork():
-    """Song 4 "Clockwork Lab": Fabrik/Chemie. d-Dorisch, 104 BPM, Uhrwerk-Tick-Tack, treibend."""
-    s = Score(104, 32)
-    ch = ['Dm', 'C', 'Bb', 'C', 'Dm', 'C', 'Bb', 'A'] * 4
-    s.track('bass', 'bass', 0.85, 0.0, 0.05)
-    s.track('tick', 'tick', 0.12, 0.4, 0.1)
-    s.track('tock', 'tock', 0.14, -0.4, 0.1)
-    s.track('arp', 'chip', 0.36, -0.3, 0.3)
-    s.track('lead', 'lead', 0.55, 0.1, 0.35)
-    s.track('counter', 'vibes', 0.45, 0.25, 0.4)
-    s.track('pad', 'pad', 0.25, -0.1, 0.5)
-    s.track('kick', 'kick', 0.75, 0.0, 0.05)
-    s.track('snare', 'snare', 0.32, 0.05, 0.25)
-    s.track('hat', 'hat', 0.14, 0.3, 0.05)
-    pat = [(i * 0.5, p, 0.42) for i, p in enumerate(['r', 'r', 'o', 'r', '5', 'r', 'o', '5'])]
-    s.bass('bass', ch, bars(1, 8), pat, vel=0.65)
-    s.bass('bass', ch, bars(9, 32), pat)
+    """Song 4 "Clockwork Lab": Fabrik. Lo-Fi, d-Dorisch, 88 BPM, leises
+    Uhrwerk-Tick-Tack, gezupftes Arpeggio, raetselhaft."""
+    s = lofi(Score(88, 32, swing=0.08), 4800)
+    ch = ['Dm9', 'Cmaj7', 'Bbmaj7', 'Cadd9', 'Dm9', 'Cmaj7', 'Bbmaj7', 'A7'] * 4
+    s.track('keys', 'lofi_keys', 0.34, -0.2, 0.35)
+    s.track('arp', 'lofi_pluck', 0.36, 0.3, 0.3)
+    s.track('bass', 'lofi_bass', 0.9, 0.0, 0.05)
+    s.track('tick', 'tick', 0.06, 0.4, 0.15)
+    s.track('tock', 'tock', 0.07, -0.4, 0.15)
+    s.track('lead', 'vibes', 0.6, 0.15, 0.45)
+    s.track('counter', 'flute', 0.4, -0.1, 0.5)
+    s.track('kick', 'lofi_kick', 0.75, 0.0, 0.05)
+    s.track('snare', 'lofi_snare', 0.42, 0.05, 0.3)
+    s.track('hat', 'hat', 0.22, 0.3, 0.1)
+    s.block('keys', ch, bars(1, 32), [0], 3.6, 3, 0.4)
+    s.arp('arp', ch, bars(1, 32), [0, 2, 1, 3, 2, 0, 3, 1], step=0.5, octave=4, vel=0.5, length=0.8)
+    s.bass('bass', ch, bars(5, 32), [(0, 'r', 0.9), (1.5, 'r', 0.4), (2, '5', 0.9), (3, 'o', 0.4), (3.5, '5', 0.4)])
     s.drums('tick', 'x...x...x...x...', bars(1, 32))
     s.drums('tock', '..x...x...x...x.', bars(1, 32))
-    s.arp('arp', ch, bars(9, 32), [0, 2, 1, 3, 2, 0, 3, 1, 0, 2, 1, 3, 2, 3, 1, 2], vel=0.55)
-    s.block('pad', ch, bars(17, 32), [0], 3.9, 3, 0.45)
-    s.drums('kick', 'x.......x.......', bars(17, 32))
-    s.drums('snare', '....x.......x...', bars(17, 32))
-    s.drums('hat', 'o.o.o.o.o.o.o.o.', bars(25, 32))
+    s.drums('kick', 'x......x..x.....', bars(9, 32))
+    s.drums('snare', '....x.......x...', bars(9, 32))
+    s.drums('hat', 'o.o.o.o.o.o.o.oo', bars(17, 32))
     mel = ['D5:0.75 E5:0.75 F5:0.5 A5:1 G5:1', 'E5:1.5 C5:0.5 G4:2', 'F5:0.75 G5:0.75 F5:0.5 D5:1 Bb4:1', 'C5:1 E5:1 G5:2',
            'A5:0.75 G5:0.75 F5:0.5 E5:1 D5:1', 'E5:0.5 F5:0.5 G5:1 C6:2', 'Bb5:1 A5:0.5 G5:0.5 F5:1 D5:1', 'C#5:2 E5:1 A5:1']
     cnt = ['F5:1 A5:1 B5:1 A5:1', 'G5:1 E5:1 C5:2', 'D5:1 F5:1 Bb5:1 A5:1', 'G5:2 E5:2',
            'A5:1 B5:1 D6:1 C6:1', 'B5:0.5 C6:0.5 G5:1 E5:2', 'F5:1 G5:1 Bb5:1 D6:1', 'C#6:2 A5:2']
     for i in range(8):
-        s.melody('lead', mel[i], 9 + i)
-        s.melody('counter', cnt[i], 17 + i, vel=0.8)
-        s.melody('lead', mel[i], 25 + i)
-        s.melody('counter', cnt[i], 25 + i, transpose=-12, vel=0.6)
+        s.melody('lead', mel[i], 9 + i, vel=0.7)
+        s.melody('counter', cnt[i], 17 + i, transpose=-12, vel=0.7)
+        s.melody('lead', mel[i], 25 + i, vel=0.6)
+        s.melody('counter', cnt[i], 25 + i, transpose=-12, vel=0.45)
     return s
 
 
 def song_quantum():
-    """Song 5 "Quantum Climb": Elektro/Magnet/Quanten. a-Moll, 120 BPM, Synthwave, pumpend."""
-    s = Score(120, 32)
-    ch = ['Am', 'F', 'C', 'G', 'Am', 'F', 'G', 'E'] * 4
-    s.track('bass', 'bass', 0.85, 0.0, 0.05, duck=0.5)
-    s.track('arp', 'chip', 0.24, 0.35, 0.35)
-    s.track('pad', 'pad', 0.4, -0.2, 0.5, duck=0.6)
-    s.track('lead', 'lead', 0.5, 0.05, 0.4)
-    s.track('vibes', 'vibes', 0.45, -0.15, 0.4)
-    s.track('flute', 'flute', 0.4, 0.1, 0.45)
-    s.track('kick', 'kick', 0.8, 0.0, 0.05)
-    s.track('snare', 'snare', 0.35, 0.0, 0.3)
-    s.track('hat', 'hat', 0.16, 0.3, 0.05)
-    s.bass('bass', ch, bars(1, 24), [(i * 0.5, 'r' if i % 4 else 'o', 0.42) for i in range(8)])
-    s.bass('bass', ch, bars(25, 32), [(0, 'r', 1.9), (2, 'r', 1.9)], vel=0.7)
-    s.arp('arp', ch, bars(1, 32), [0, 1, 2, 3] * 4, octave=5, vel=0.55)
-    s.block('pad', ch, bars(1, 32), [0], 3.9, 4, 0.5)
-    s.drums('kick', 'x.......x.......', bars(9, 16))
-    s.drums('kick', 'x...x...x...x...', bars(17, 24))
-    s.drums('snare', '....x.......x...', bars(9, 24))
-    s.drums('hat', 'o.x.o.x.o.x.o.x.', bars(9, 24))
+    """Song 5 "Quantum Climb": Elektro/Quanten. Lo-Fi, a-Moll, 90 BPM, weich
+    pumpende Flaeche, Spieluhr-Arpeggio, etwas mehr Schwung."""
+    s = lofi(Score(90, 32, swing=0.06), 5200)
+    ch = ['Am9', 'Fmaj7', 'Cmaj7', 'G', 'Am9', 'Fmaj7', 'G', 'E7'] * 4
+    s.track('pad', 'pad', 0.26, -0.2, 0.5, duck=0.45)
+    s.track('keys', 'lofi_keys', 0.3, 0.2, 0.35)
+    s.track('box', 'musicbox', 0.26, 0.35, 0.45)
+    s.track('bass', 'lofi_bass', 0.9, 0.0, 0.05, duck=0.3)
+    s.track('lead', 'lead', 0.4, 0.05, 0.45)
+    s.track('vibes', 'vibes', 0.55, -0.15, 0.45)
+    s.track('flute', 'flute', 0.4, 0.1, 0.5)
+    s.track('kick', 'lofi_kick', 0.8, 0.0, 0.05)
+    s.track('snare', 'lofi_snare', 0.45, 0.0, 0.3)
+    s.track('hat', 'hat', 0.24, 0.3, 0.1)
+    s.block('pad', ch, bars(1, 32), [0], 3.9, 3, 0.45)
+    s.block('keys', ch, bars(1, 32), [[0, 1.5], [0, 2.5]], 1.2, 3, 0.4)
+    s.arp('box', ch, bars(1, 32), [0, 1, 2, 3, 4, 3, 2, 1], step=0.5, octave=5, vel=0.4, length=1.4)
+    s.bass('bass', ch, bars(1, 32), [(0, 'r', 0.9), (1, 'r', 0.4), (1.5, 'o', 0.4), (2, 'r', 0.9), (3.5, '5', 0.4)])
+    s.drums('kick', 'x.....x...x.....', bars(9, 32))
+    s.drums('snare', '....x.......x...', bars(9, 32))
+    s.drums('hat', 'x.o.x.oox.o.x.oo', bars(9, 32))
     mel = ['E5:1 A5:1 B5:0.5 C6:0.5 B5:1', 'A5:1.5 G5:0.5 F5:1 E5:1', 'G5:1 C6:1 E6:1 D6:1', 'D6:1.5 B5:0.5 G5:2',
            'E5:1 A5:1 B5:0.5 C6:0.5 D6:1', 'E6:1.5 D6:0.5 C6:1 A5:1', 'B5:1 D6:1 G6:1 F6:1', 'E6:2 G#5:2']
     for i, m in enumerate(mel):
-        s.melody('lead', m, 9 + i, transpose=-12)
-        s.melody('vibes', m, 17 + i, vel=0.75)
-        s.melody('lead', m, 17 + i, transpose=-12, vel=0.5)
-        s.melody('flute', m, 25 + i, transpose=-12, vel=0.75)
+        s.melody('lead', m, 9 + i, transpose=-12, vel=0.7)
+        s.melody('vibes', m, 17 + i, vel=0.6)
+        s.melody('flute', m, 25 + i, transpose=-12, vel=0.7)
+    return s
+
+
+def song_keycard():
+    """Song 9 "The Keycard": End-Comic (bis der Fahrstuhl kommt). Lo-Fi,
+    g-Moll nach B-Dur, 80 BPM, Spieluhr, geheimnisvoll-warm."""
+    s = lofi(Score(80, 16, swing=0.08), 4800)
+    ch = ['Gm9', 'Ebmaj9', 'Cm9', 'F9', 'Gm9', 'Ebmaj9', 'Abmaj7', 'F9'] * 2
+    s.track('keys', 'lofi_keys', 0.38, -0.2, 0.4)
+    s.track('box', 'musicbox', 0.45, 0.3, 0.5)
+    s.track('vibes', 'vibes', 0.6, 0.15, 0.45)
+    s.track('bass', 'lofi_bass', 0.9, 0.0, 0.05)
+    s.track('tick', 'tick', 0.05, 0.4, 0.15)
+    s.track('kick', 'lofi_kick', 0.7, 0.0, 0.05)
+    s.track('rim', 'rim', 0.5, -0.15, 0.2)
+    s.track('hat', 'hat', 0.22, 0.3, 0.1)
+    s.block('keys', ch, bars(1, 16), [[0, 2.5], [0]], 1.8, 3, 0.42)
+    s.bass('bass', ch, bars(1, 16), [(0, 'r', 1.8), (2.5, '5', 0.8), (3.5, 'r', 0.4)])
+    s.drums('tick', 'x.......x.......', bars(1, 8))
+    s.drums('kick', 'x......x..x.....', bars(9, 16))
+    s.drums('rim', '....x.......x...', bars(9, 16))
+    s.drums('hat', 'x.o.x.o.x.o.x.oo', bars(9, 16))
+    mel = ['D5:1.5 F5:0.5 A5:1 G5:1', 'Bb4:2 r:1 G4:0.5 Bb4:0.5', 'Eb5:1.5 D5:0.5 C5:1 G4:1', 'A4:3 r:1',
+           'D5:1 G5:1 A5:0.5 Bb5:0.5 A5:1', 'G5:2 F5:1 D5:1', 'C5:1 Eb5:1 G5:1 Eb5:1', 'F5:2 A4:2']
+    for i, m in enumerate(mel):
+        s.melody('box', m, 1 + i, vel=0.65)
+        s.melody('vibes', m, 9 + i, vel=0.65)
     return s
 
 
@@ -785,6 +835,7 @@ SONGS = [
     (6, 'going_down', song_elevator),
     (7, 'coffee_break_circuits', song_coffee),
     (8, 'late_night_lab', song_late_night),
+    (9, 'keycard', song_keycard),
 ]
 
 
@@ -815,6 +866,10 @@ def main():
     for song_id, name, fn in SONGS:
         if wanted and song_id not in wanted:
             continue
+        # Eigener Zufall je Song (seit v0.72): ein Song klingt gleich, egal
+        # welche anderen Songs mit erzeugt werden.
+        global rng
+        rng = np.random.default_rng(2026 + song_id)
         data = fn().render()
         base = 'music_%02d_%s' % (song_id, name)
         write_ogg(os.path.join(OUT, base + '.ogg'), data)

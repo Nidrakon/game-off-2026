@@ -382,6 +382,11 @@ mit allen Verweisen.
   Palette. Umsetzung voraussichtlich als Shader. Das gilt auch fuer die
   Farben, die die chromatische Aberration des geplanten Blasen-Shaders
   erzeugt (siehe 2.3, Darstellung der Zeitblase, 10.11.2026).
+- Ausnahme (festgelegt am 29.11.2026, Wunsch des Nutzers): Die weisse
+  Flaeche der **Sprechblasen** ist leicht durchscheinend (Deckkraft
+  `bubble_fill_alpha` in `data/speech_settings.tres`, 0,75), damit sie
+  weniger vom Level verdeckt. Rand, Spitze und Text bleiben deckend; nur
+  die Mischfarben der Flaeche mit dem Hintergrund sind erlaubt (2.8).
 - Feste Grundfarben: [Hintergrund, Schrift, Umriss, Hervorhebung].
 - Stilregeln: [Lichtrichtung, Umrissfarbe, Abstufungen je Material,
   Verlaeufe ja/nein].
@@ -1761,8 +1766,13 @@ Fortschritt bleibt erhalten.
     Wichtige Hinweise wie der Fahrstuhl bleiben stehen. Die Blase ist
     kleiner (Schrift 10, hoechstens 140 px breit, Rand 3 px) und bleibt am
     Bildrand im Bild (die Spitze zeigt weiter auf die Figur).
-    Halbtransparent geht nicht (nur Palettenfarben, 1.7). Test
-    `tests/test_speech.gd`.
+    Test `tests/test_speech.gd`.
+  - **Durchscheinende Flaeche (seit v0.87, Wunsch des Nutzers, Ausnahme in
+    1.7):** Die weisse Flaeche hat die Deckkraft `bubble_fill_alpha`
+    (0,75, im Inspector einstellbar); Rand, Spitze und Text bleiben
+    deckend. Dafuer zeichnet `speech_bubble.gd` Flaeche, Rand und Spitze
+    selbst (`_draw`), jedes Pixel genau einmal, damit die Flaeche nicht
+    ueber dem Rand liegt; der PanelContainer gibt nur noch dem Text Platz.
   - **Sprueche kommen haeufiger an (seit v0.84, Review):** Erster
     Zufallsspruch nach 6 s (vorher 20 s), danach alle 25 bis 50 s (vorher
     35 bis 70 s), Stillstehen reicht 1 s (`idle_required`, vorher 1,5 s).
@@ -2414,11 +2424,19 @@ zerstoerte Keycard ist das Hindernis, die Pizza der Antrieb.
      `graphics/intro/` und `graphics/ending/` stehen deshalb im
      Include-Filter beider Export-Vorlagen (vorher fehlten dort auch
      `intro_panels.json` und `ending_panels.json`).
-   - **Kabine wackelt (v0.81, nachgebessert v0.82: haeufiger, schwaecher):**
-     Nach einer zufaelligen Pause von 0,6 bis 1,8 s wackelt das Panel kurz
-     auf und ab (je 1 Bildschirmpixel = ein halber Bildpixel, vier Schritte
-     zu 0,07 s; Konstanten `RIDE_*` in `ending.gd`). Ersetzt das
-     gleichmaessige Ruckeln von vorher.
+   - **Kabine schaukelt (v0.81, seit v0.85 fluessig wie im Auto):** Nur der
+     Bildinhalt bewegt sich, der Comic-Rahmen bleibt stehen. Dafuer
+     exportiert der Aseprite-Sync `ending_e4` ohne die Ebene "Rahmen" und
+     den Rahmen getrennt als `ending_e4_frame.png`; `ending.gd` legt ihn
+     unbewegt darueber (gilt fuer jedes Panel mit `_frame.png`). Der Inhalt
+     schaukelt gleichmaessig aus zwei Schwingungen (1,4 Hz und 3,3 Hz,
+     zusammen hoechstens 0,5 Bildpixel = 1 Bildschirmpixel; Konstanten
+     `RIDE_RANGE` und `RIDE_WAVES`). Der Shader
+     `scripts/ui/pixel_shift.gdshader` verschiebt um Bruchteile eines
+     Pixels und haelt die Kanten scharf: Nur an der Grenze zweier
+     Bildpixel mischt er die beiden Nachbarfarben ueber einen
+     Bildschirmpixel. Diese Mischfarben entstehen nur beim Zeichnen, in
+     Grafiken und Code stehen weiter nur Palettenfarben.
 
 Verworfene Alternativen: nur Keycard ohne Pizza-Motivation; Tier als
 Spielfigur (Schildkroete, Hase, Faultier, Laborratte); Keycard zerfaellt
@@ -2635,27 +2653,22 @@ gekuerzt, nicht der Puffer.
 > Historie und keine Technikdetails (die stehen in den Kapiteln 1 bis 3,
 > im Versionsprotokoll und in Git).
 
-**Stand vom 29.11.2026, Version v0.84**
+**Stand vom 29.11.2026, Version v1.0 (Abgabestand)**
 
-- **Phase:** Meilenstein 4, Feinschliff und Abgabe (Abgabeschluss
-  01.12.2026, 22:37).
-- **Zuletzt erledigt (v0.84, Review-Massnahmen):** Titelbildschirm mit
-  Comic-Bild, Zeitstufe auch per waagrechtem Mausrad und W/S bzw. Pfeilen,
-  Etagenanzeige mit Klonen je Level beim Levelwechsel, EXIT-Schild am
-  Ausgang, Sprueche kommen frueher, keine Deko-Warnstreifen in Level 3/4,
-  Bilduntertext Intro 1 korrigiert.
-- **Naechster Schritt:** Nutzer testet; danach Export, Icon, itch.io-Seite,
-  Durchlauf durch Fremde, Abgabe (6.1 bis 6.4).
-- **Spielbar:** Titel -> Intro -> Level 1 (Werkstatt) bis Level 9 -> Ende.
-  Sandbox ueber F1.
-- **Noch zu testen (vom Nutzer):** Titelbildschirm; Etagenanzeige (Dauer,
-  Texte); Zeitstufe im Browser mit Shift + Mausrad und mit W/S; Sprueche
-  (erster nach 6 s, Respawn-Spruch beim Losrennen); EXIT-Schild; Level 3/4
-  ohne Warnstreifen. Weiter offen: Comic-Sounds, neue Songs, neue
-  Comic-Panels, neues Bedienfeld.
+- **Phase:** fertig, Abgabe fuer Game Off 2026 (Abgabeschluss 01.12.2026,
+  22:37). Der Nutzer betrachtet das Spiel als fertig.
+- **Zuletzt erledigt (v1.0):** alle offenen Arbeiten committet (neue
+  Comic-Panels, Musik, Comic-Sounds, Bedienfeld-Gehaeuse, letzte
+  Levelaenderungen), Deko fuer Level 9 (Chemie) und 10 (Elektro), README
+  mit Steuerung, Credits und KI-Angaben (Claude Code, Retro Diffusion),
+  Credits im Spiel ergaenzt, Tag `v1.0`.
+- **Spielbar:** Titel -> Intro -> Level 1 (Werkstatt) bis Level 10 ->
+  Ende. Sandbox ueber F1.
+- **Naechster Schritt (Nutzer):** itch.io-Seite mit Web-Build
+  (`build/web`) und Windows-Build (`build/windows`) hochladen, beim Jam
+  einreichen und im Formular die KI-Nutzung angeben (siehe README).
 - **Bekannte Probleme:** Level 2 ist ohne Time Shifter nur in wenigen
   kurzen Zeitfenstern schaffbar (bewusst so, Entscheidung des Nutzers).
-- **Groesste offene Punkte:** Release (6.1 bis 6.4).
 
 ### 5.2 Versionsprotokoll
 

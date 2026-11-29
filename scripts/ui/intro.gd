@@ -24,6 +24,8 @@ const STEPS := [
 	["s3_left"], ["s3_left", "s3_right"],
 	["s4_right"], ["s4_right", "s4_left"],
 ]
+## Kennungen der Bild-Sounds in data/sfx.json: Praefix + Panelname.
+const PANEL_SOUND := "comic_intro_"
 const COLOR_BG := Color("2e222f")
 const COLOR_FACE := Color("c7dcd0")
 const COLOR_EDGE := Color("2e222f")
@@ -78,6 +80,9 @@ func next_step() -> void:
 	for name in visible_names:
 		if not _panels.has(name):
 			_panels[name] = _make_panel(name)
+			# Kurzer Sound passend zum neuen Bild (seit v0.79): Kennung
+			# PANEL_SOUND + Panel in data/sfx.json; fehlt sie, bleibt es still.
+			Sound.play(PANEL_SOUND + name)
 
 
 ## Intro beenden (oder ueberspringen) und das Spiel starten.

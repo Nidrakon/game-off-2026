@@ -51,6 +51,13 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 > - Was technisch im Detail passiert ist, steht in Git; was jetzt gilt, steht
 >   in der Projektdokumentation. Das Protokoll wiederholt beides nicht.
 
+**v0.86 - 2026-11-29: Raketen nur vorn toedlich, Hinweise im Bedienfeld, Lichtschranke in Level 9**
+
+- Waagrechte Raketen sind nur noch an der Spitze toedlich, nicht mehr am Heck.
+- Nach jedem Upgrade zeigt das Bedienfeld einen Hinweis auf das neue Steuerelement, bis man es das erste Mal benutzt.
+- Level 9: Die Lichtschranke oeffnet die Tuer.
+- Neue Tests `test_rocket_hitbox`, `test_upgrade_tips`, `test_level09`; alle Tests und Exporte geprueft.
+
 **v0.84 - 2026-11-29: Feinschliff nach Review (Titel, Etagenanzeige, Steuerung)**
 
 - Titelbildschirm mit dem Comic-Bild "Schweissen" als Buehne, Schriftzug darauf, Knoepfe darunter nebeneinander.

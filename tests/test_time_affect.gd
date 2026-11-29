@@ -94,7 +94,7 @@ func _initialize() -> void:
 	flat.global_position = Vector2(-500, -800)
 	level.add_child(flat)
 	var hz2 := (flat.get_node("SideHazard/Collision") as CollisionShape2D).shape as RectangleShape2D
-	check("Waagrechte Rakete unveraendert (oben mitfahren)", hz2.size == Vector2(66, 24), str(hz2.size))
+	check("Waagrechte Rakete: nur die Spitze toedlich (seit v0.86)", hz2.size == flat.NOSE_HAZARD_SIZE and (flat.get_node("SideHazard/Collision") as CollisionShape2D).position.x > 0.0, str(hz2.size))
 	DirAccess.remove_absolute("user://savegame_test.json")
 	print("Fehler: %d" % fails)
 	quit(1 if fails else 0)

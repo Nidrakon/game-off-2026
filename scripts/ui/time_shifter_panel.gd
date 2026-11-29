@@ -7,6 +7,12 @@ extends CanvasLayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Hinweise auf neue Steuerelemente nach einem Upgrade (seit v0.86).
+	var controls := get_node_or_null("Controls")
+	if controls:
+		var tips := UpgradeTips.new()
+		tips.name = "UpgradeTips"
+		controls.add_child(tips)
 	_set_open(false)
 
 

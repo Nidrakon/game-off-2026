@@ -4,6 +4,8 @@ extends AnimatableBody2D
 ## und verschwindet dann. Oben kann der Professor stehen und mitfliegen, die
 ## Seiten sind toedlich (Kind-Node SideHazard). In der Zeitblase fliegt es
 ## langsamer oder schneller. Wird vom Werfer (projectile_launcher.gd) erzeugt.
+## Seit v0.86 ist bei waagrechten Raketen nur die Spitze toedlich (Heck und
+## Oberseite nicht); senkrechte Raketen bleiben rundum toedlich.
 ## Der Node liegt in der Mitte des Projektils.
 
 ## Nach dem Verlassen der Oberseite ist die Seite so lange noch ungefaehrlich
@@ -13,6 +15,9 @@ const RIDE_GRACE_TIME := 0.15
 ## rundum toedlich und an jeder Seite so viel groesser als der Koerper (Pixel).
 ## Dann passt die Figur nicht mehr zwischen zwei dicht fallende Raketen.
 const VERTICAL_HAZARD_MARGIN := 2.0
+## Toedlicher Streifen an der Spitze einer waagrechten Rakete: Breite (ragt
+## so weit ueber die Spitze hinaus wie in den Koerper hinein) und Hoehe.
+const NOSE_HAZARD_SIZE := Vector2(6, 24)
 
 ## Flugrichtung: 1 = nach rechts, -1 = nach links.
 var direction := 1.0
@@ -39,11 +44,16 @@ var _collision := KinematicCollision2D.new()
 func _ready() -> void:
 	_time.active = time_shifter
 	_sprite.flip_h = direction < 0.0
-	if not is_horizontal():
-		var body := ($Collision as CollisionShape2D).shape as RectangleShape2D
-		var hazard := RectangleShape2D.new()
+	var body := ($Collision as CollisionShape2D).shape as RectangleShape2D
+	var hazard_shape := $SideHazard/Collision as CollisionShape2D
+	var hazard := RectangleShape2D.new()
+	if is_horizontal():
+		# Nur die Spitze (in Flugrichtung) ist toedlich.
+		hazard.size = NOSE_HAZARD_SIZE
+		hazard_shape.position = Vector2(signf(direction) * body.size.x * 0.5, 0)
+	else:
 		hazard.size = body.size + Vector2.ONE * VERTICAL_HAZARD_MARGIN * 2.0
-		($SideHazard/Collision as CollisionShape2D).shape = hazard
+	hazard_shape.shape = hazard
 	Sound.loop("projectile_loop", self, _time)
 
 

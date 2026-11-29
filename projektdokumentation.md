@@ -1011,6 +1011,16 @@ der Cursor zur Formung der Sphaere noch.
   Spielstaende passen.
 - Zwei Einblendungen kurz hintereinander: die zweite wartet, bis die erste
   weg ist.
+- **Hinweise im Bedienfeld (seit v0.86, Wunsch des Nutzers):** Nach jedem
+  Upgrade zeigt im Bedienfeld ein gelber Kasten mit blinkendem Pfeil auf das
+  neue Steuerelement ("NEW! ..."), bis es das erste Mal benutzt wurde: Time
+  Shifter bis zur ersten Stufe "langsam", schnell bis zur ersten Stufe
+  "schnell", Form bis zur ersten Cursor-Bewegung, Radius bis zum ersten
+  Drehen. Immer nur ein Hinweis auf einmal. Erledigt = Fortschrittsmarke
+  `tip_done_<kennung>` im Spielstand. Klasse `UpgradeTips`
+  (`scripts/ui/upgrade_tips.gd`, vom Bedienfeld in `Controls` erzeugt),
+  Texte `tip_<kennung>` in `dialogues/upgrades.json`. Test
+  `tests/test_upgrade_tips.gd`.
 
 **Upgrades (umgesetzt in Schritt 14, 12.11.2026):**
 
@@ -1303,6 +1313,10 @@ Offene Punkte:
   damit man nicht zwischen zwei dicht fallenden Raketen ueberlebt. Werfer
   unter einem einfachen Node (ohne Position) haengen ihre Raketen in den
   naechsten Node2D darueber.
+- **Nur die Spitze toedlich (seit v0.86, Wunsch des Nutzers):** Bei
+  waagrechten Raketen ist nur ein 6 x 24 px grosser Streifen an der Spitze
+  (in Flugrichtung) toedlich; Heck und Oberseite sind harmlos. Senkrechte
+  Raketen bleiben rundum toedlich. Test `tests/test_rocket_hitbox.gd`.
 - **Gleichzeitig-Schalter (seit v0.71):** `scenes/objects/sync_gate.tscn`
   (Skript `scripts/objects/sync_gate.gd`, Kategorie Schalter im Baukasten):
   sendet `action` an `targets` erst, wenn alle `sources` (Trefferflaechen,
@@ -2063,6 +2077,9 @@ Sie halten Abstand zu Spawn, Ausgang, Gefahren und Bahnen von Laser,
 Pendel, Werfern und Plattformen; kein grosses Zahnrad (wirkt wie ein
 Saegeblatt) und in Level 7/8 keine Wanduhr (Verwechslung mit den
 Zeitschaltuhren). Das Spiel selbst ist unveraendert.
+
+**Level 9 (seit v0.86):** Die Lichtschranke oeffnet die Tuer (Aktion
+"einschalten", bleibt offen). Test `tests/test_level09.gd`.
 
 **Level-Themen (seit v0.81, Wunsch des Nutzers):** Aus den sechs
 Rueckwand-Stilen sind sechs Themen geworden, die von Level zu Level reihum

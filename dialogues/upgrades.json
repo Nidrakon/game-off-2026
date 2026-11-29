@@ -1,5 +1,9 @@
 {
 	"upgrade_header": "TIME SHIFTER UPGRADE",
+	"tip_upgrade_time_shifter": "NEW! Scroll down: slow time",
+	"tip_upgrade_fast": "NEW! Scroll up: fast time",
+	"tip_upgrade_shape": "NEW! Drag the cursor: stretch the bubble",
+	"tip_upgrade_radius": "NEW! Turn the knob: bubble size",
 	"upgrade_radius": {
 		"title": "Radius knob installed",
 		"hint": "Hold Shift and turn the knob to resize the time bubble."

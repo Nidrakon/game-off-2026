@@ -48,6 +48,19 @@ func _initialize() -> void:
 	b.on_projectile_hit()
 	await wait(0.2)
 	check("Klappt auch ein zweites Mal", not laser.is_on())
+
+	# Tuer: verschwindet beim Oeffnen oben in der Wand, frei fuer die Raketen.
+	var door = level.get_node("Door")
+	door.activate()
+	await wait(1.5)
+	var top: float = door.position.y - 40.0
+	var bottom: float = door.position.y + 40.0
+	var lanes_top := 312.0 - 16.0
+	check("Offene Tuer liegt ueber beiden Raketenbahnen", bottom <= lanes_top, "Tuer %d..%d, Bahnen ab %d" % [top, bottom, lanes_top])
+	var pocket = level.get_node("DoorPocket")
+	var pocket_rect := Rect2(pocket.position, Vector2(pocket.size_tiles) * 16.0)
+	check("Offene Tuer steckt in der Wand", pocket_rect.encloses(Rect2(door.position - Vector2(8, 40), Vector2(16, 80))), str(pocket_rect))
+	check("Wand reicht nicht in die Raketenbahnen", pocket_rect.end.y <= lanes_top)
 	DirAccess.remove_absolute("user://savegame_test.json")
 	print("Fehler: %d" % fails)
 	quit(1 if fails else 0)

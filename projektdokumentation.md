@@ -2100,6 +2100,11 @@ Gleichzeitig-Schalter `SyncGate` (Aktion "ausschalten", `one_shot` aus)
 ueber den Trefferflaechen. Nach 10 s geht er von selbst wieder an
 (`reactivate_after`, mit Warnung). Test `tests/test_level10.gd`.
 
+**Level 10, Tuer (seit v0.90, Wunsch des Nutzers):** Die Tuer faehrt beim
+Oeffnen 208 px nach oben (`travel`, `move_time` 0,8 s) und verschwindet in
+einem Wandstueck (`DoorPocket`, 1 x 5 Kacheln) oberhalb beider
+Raketenbahnen; offen blockiert sie keine Rakete mehr.
+
 **Level-Themen (seit v0.81, Wunsch des Nutzers):** Aus den sechs
 Rueckwand-Stilen sind sechs Themen geworden, die von Level zu Level reihum
 wechseln: 1 Werkstatt, 2 Fabrik, 3 Chemie, 4 Elektro, 5 Magnet, 6 Quanten,

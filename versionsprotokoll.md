@@ -51,6 +51,11 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 > - Was technisch im Detail passiert ist, steht in Git; was jetzt gilt, steht
 >   in der Projektdokumentation. Das Protokoll wiederholt beides nicht.
 
+**v0.90 - 2026-11-29: Tuer in Level 10 verschwindet oben in der Wand**
+
+- Die Tuer in Level 10 faehrt beim Oeffnen ueber beide Raketenbahnen in ein neues Wandstueck und blockiert keine Rakete mehr.
+- Geprueft: `test_level10` (11), Bildaufnahme der offenen Tuer.
+
 **v0.89 - 2026-11-29: Gedrehte Tuer in Level 9, Laser-Raetsel in Level 10**
 
 - Tueren oeffnen in ihre gedrehte Richtung; die Tuer in Level 9 liegt waagrecht und gleitet nach rechts auf.

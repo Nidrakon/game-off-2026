@@ -18,6 +18,9 @@ const VERTICAL_HAZARD_MARGIN := 2.0
 ## Toedlicher Streifen an der Spitze einer waagrechten Rakete: Breite (ragt
 ## so weit ueber die Spitze hinaus wie in den Koerper hinein) und Hoehe.
 const NOSE_HAZARD_SIZE := Vector2(6, 24)
+## Einschlag-Effekt (seit v0.88): so viele Funken/Rauchwoelkchen, Tempo px/s.
+const IMPACT_PARTS := 14
+const IMPACT_SPEED := 150.0
 
 ## Flugrichtung: 1 = nach rechts, -1 = nach links.
 var direction := 1.0
@@ -79,6 +82,7 @@ func _physics_process(delta: float) -> void:
 		if hit_object != null and hit_object.has_method("on_projectile_hit"):
 			hit_object.on_projectile_hit()
 		Sound.play_at("projectile_hit", global_position)
+		_impact_effect()
 		queue_free()
 		return
 	position += motion
@@ -98,3 +102,11 @@ func _update_ride_grace(delta: float) -> void:
 		if collision.get_collider() == self and collision.get_normal().y < -0.5:
 			_ride_grace_left = RIDE_GRACE_TIME
 			return
+
+
+## Kleiner Einschlag: Funken und Rauch an der Trefferstelle, weg vom Hindernis.
+func _impact_effect() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	DustPuff.burst(parent, _collision.get_position(), _collision.get_normal(), IMPACT_PARTS, IMPACT_SPEED)

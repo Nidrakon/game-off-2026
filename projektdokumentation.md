@@ -1317,6 +1317,12 @@ Offene Punkte:
   waagrechten Raketen ist nur ein 6 x 24 px grosser Streifen an der Spitze
   (in Flugrichtung) toedlich; Heck und Oberseite sind harmlos. Senkrechte
   Raketen bleiben rundum toedlich. Test `tests/test_rocket_hitbox.gd`.
+- **Einschlag-Effekt (seit v0.88, Wunsch des Nutzers):** Trifft eine Rakete
+  ein Hindernis, spruehen an der Trefferstelle 14 Funken und Rauchwoelkchen
+  im Halbkreis vom Hindernis weg (weiss, gelb, orange, grau; Palette 1.7),
+  wie der Staub beim Springen. `DustPuff.burst()` in
+  `scripts/player/dust_puff.gd`, Aufruf in `projectile.gd`
+  (`IMPACT_PARTS`, `IMPACT_SPEED`). Test `tests/test_rocket_impact.gd`.
 - **Gleichzeitig-Schalter (seit v0.71):** `scenes/objects/sync_gate.tscn`
   (Skript `scripts/objects/sync_gate.gd`, Kategorie Schalter im Baukasten):
   sendet `action` an `targets` erst, wenn alle `sources` (Trefferflaechen,

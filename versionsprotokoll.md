@@ -51,6 +51,11 @@ Neue Eintraege werden fortlaufend oben ergaenzt, bestehende nie ueberschrieben.
 > - Was technisch im Detail passiert ist, steht in Git; was jetzt gilt, steht
 >   in der Projektdokumentation. Das Protokoll wiederholt beides nicht.
 
+**v0.88 - 2026-11-29: Einschlag-Effekt der Raketen**
+
+- Trifft eine Rakete etwas, spruehen kleine Funken und Rauch von der Trefferstelle weg.
+- Geprueft: neuer Test `test_rocket_impact` (4), Raketen-Tests gruen, Bildaufnahme des Einschlags.
+
 **v0.87 - 2026-11-29: Lichtschranke in Level 10**
 
 - Level 10: Die Lichtschranke oeffnet die Tuer (bleibt offen); Level 10 bringt beim Direktstart alle Upgrades mit. Level 10 steht in der Reihenfolge. Test fuer Level 9 und 10.
